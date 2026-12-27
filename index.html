@@ -35,11 +35,13 @@ header b{font-weight:400;color:#f2efe8}
 #left,#right{position:absolute;top:0;bottom:0;width:50%;padding:0;outline-offset:-6px}
 #left{left:0;cursor:w-resize}#right{right:0;cursor:e-resize}
 /* A booklet or tab is lifted a little off the page: the same picture, cut to its edges, with a shadow under it. */
-.spot{position:absolute;padding:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(4px 8px 9px rgba(0,0,0,.6));transform:scale(1.014);transition:transform .25s ease-out,filter .25s ease-out}
+.spot{animation:lift 1.3s ease-in-out .25s;position:absolute;padding:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(4px 8px 9px rgba(0,0,0,.6));transform:scale(1.014);transition:transform .25s ease-out,filter .25s ease-out}
 .spot i{position:absolute;inset:0;background-repeat:no-repeat}
 .spot:hover,.spot:focus-visible{transform:translateY(-3px) scale(1.026);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)) drop-shadow(5px 13px 13px rgba(0,0,0,.55))}
 .spot:active{transform:scale(1.004)}
-.spot{animation:lift 1.3s ease-in-out .25s}
+.spot.still{animation:none}
+.spot.flat{animation:none;transform:none;filter:none}
+.spot.closer{cursor:zoom-in}
 @keyframes lift{45%{transform:translateY(-6px) scale(1.035);filter:drop-shadow(0 0 9px rgba(255,246,224,.6)) drop-shadow(7px 17px 15px rgba(0,0,0,.6))}}
 .spot:focus-visible{outline:2px solid #c8371f;outline-offset:3px}
 .zoomed{cursor:grab;touch-action:none!important}
@@ -53,14 +55,11 @@ nav::-webkit-scrollbar{display:none}
 nav button{color:#9b968b;font-size:17px}
 nav button:hover,#turn button:hover,header button:hover{color:#fff}
 nav button[aria-current=true]{color:#fff;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-#sources[hidden]{display:none}
-#sources button{font-size:15px;padding:3px 8px}
 button:disabled{opacity:.3;cursor:default}
-@media(min-width:701px){#sources{flex-wrap:wrap;justify-content:center;overflow:visible}}
 @media(max-width:700px){header,footer{padding-left:12px;padding-right:12px}header p span{display:none}#where{min-width:0;flex:1;font-size:17px}#turn{width:100%}}
 /* Minimal: only the two arrows are shown under the book. */
 #where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);min-width:0}
-#sources,#parts{display:none!important}
+#parts{display:none!important}
 #turn{gap:10px;justify-content:center}
 #turn button{color:#9b968b;width:44px;height:38px;padding:0;display:grid;place-items:center;border:1px solid #55524c;border-bottom-width:3px;border-radius:7px}
 #turn button:active:not(:disabled){transform:translateY(1px)}
@@ -123,7 +122,6 @@ button:disabled{opacity:.3;cursor:default}
     <p id="where" aria-live="polite"></p>
     <button id="next" aria-label="Next" title="Next"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
   </div>
-  <nav id="sources" aria-label="Sources" hidden></nav>
   <nav id="parts" aria-label="Parts of the book"></nav>
 </footer>
 <a id="tab" href="waqfiyya.pdf" target="_blank" rel="noopener" aria-controls="waqf">Waqfiyya</a>
@@ -132,7 +130,26 @@ button:disabled{opacity:.3;cursor:default}
   <a href="waqfiyya.pdf" target="_blank" rel="noopener" title="Open the PDF"><img data-src="images/waqfiyya-1.png" alt="Waqfiyya of Tarut Castle, page 1"></a>
 </aside>
 <script>
-// The book in order. Pages marked "strip" are only reached through the four tabs.
+// The four tabs. Each one opens on its own: its flap folds to the left and its cards lie on the right.
+// edge: the closed tab, flap: the open flap, face: the card, all in picture pixels.
+const TABS = {
+  A:{name:'Assumed', first:'a1', edge:'736,300 1296,309 1294,449 734,437', flap:'167,308 728,300 728,440 169,444', face:'738,302 1288,302 1289,436 737,436'},
+  E:{name:'Existing', first:'e1', edge:'732,468 1296,468 1298,617 732,609', flap:'164,508 727,476 727,615 173,641', face:'744,478 1296,470 1298,597 746,609'},
+  S:{name:'Speculation', first:'s', edge:'732,640 1299,638 1302,787 734,787', flap:'213,648 735,643 735,792 213,794', face:'738,634 1290,624 1290,749 739,766'},
+  N:{name:'Not located', first:'n', edge:'734,813 1310,826 1310,967 734,954', flap:'195,802 745,816 748,957 191,941', face:'755,824 1306,808 1308,940 757,948'}
+};
+// The cards under each tab, in order: the text, then where it comes from.
+const CARDS = [
+  ['a1','A','A1, Al-Seeb'],['a1s','A','A1, source'],['a2','A','A2, northern entrance and square'],['a2s','A','A2, source'],
+  ['a3','A','A3, Ottoman flagpole'],['a3s','A','A3, source'],['a4','A','A4, courtyard well'],['a4s','A','A4, source'],
+  ['a5','A','A5, temple below, 2 of 2'],['a6','A',"A6, the women's pool, 2 of 2"],['a6s','A','A6, source'],
+  ['a7','A','A7, tributary to Darin'],['a7s','A','A7, source'],
+  ['e1','E','E1, Ain al-Awda'],['e1s','E','E1, source'],['e2','E','E2, the castle is Portuguese'],['e3','E','E3, Tarut, early 1900s'],
+  ['e4','E','E4, the tell'],['e4s','E','E4, source'],
+  ['s','S','Speculation'],
+  ['n','N','Described, not located'],['ns','N','Not located, source']
+];
+// The book in order. The cards are only reached through their tab.
 const PAGES = [
   {id:'wrap3', part:'Cover', alt:'The white book lying on an open blue bandana'},
   {id:'cover', part:'Cover', alt:'The closed white book'},
@@ -149,10 +166,9 @@ const PAGES = [
   {id:'groves', part:'The water', alt:'Aerial photograph of the palm groves, the old town and the castle'},
   {id:'back', part:'Al-Khadim', alt:'Around it, people stayed: Ubaid pottery at the bottom of the hill, Dilmun above. Nearby, a road struck al-Khadim, a stone man with folded hands, local stone carved like Sumer. The statue from the back.'},
   {id:'front', part:'Al-Khadim', alt:'The statue of al-Khadim from the front'},
-  {id:'tabs', part:'Ashtarut, Tarut', hint:'Open a tab', spots:[
-    ['736,300 1296,309 1294,449 734,437','s02','Assumed'],['732,468 1296,468 1298,617 732,609','s02','Existing'],['732,640 1299,638 1302,787 734,787','s09','Speculation'],['734,813 1310,826 1310,967 734,954','s09','Not located']],
+  {id:'tabs', part:'Ashtarut, Tarut', hint:'Open a tab', spots:Object.values(TABS).map(t => [t.edge, t.first, t.name]),
     alt:'The first people believed the water was holy. Under the hill they may have left a temple, perhaps to a goddess of love and water. Some say the island still carries her name: Ashtarut, Tarut. The gods changed; the water stayed. Four tabs: assumed, existing, speculation, not located.'},
-  ...['s02','s01','s04','s03','s06','s05','s08','s07','s09','s11','s10','s12','s13','s14'].map(id=>({id, strip:true, part:'Ashtarut, Tarut', sub:'the sources', alt:'The tabs open, showing the source texts'})),
+  ...CARDS.map(([id, tab, name]) => ({id, tab, part:'Ashtarut, Tarut', sub:name, alt:`${TABS[tab].name}: ${name}. The other three tabs are closed.`})),
   {id:'karbala', part:'Karbala', alt:'A monk of Darin told a man of Abd al-Qays that a prophet would rise in Mecca. The man rode to Medina, and his people became Muslims, without war. Later they were known for their loyalty to Ali. A painting of Karbala.'},
   {id:'gath2', part:'Karbala', alt:'Two photographs of a mourning gathering, men with raised arms'},
   {id:'food', part:'Practices', hint:'Open the booklet', spots:[['776,238 1249,239 1251,860 775,859','p1','Open the booklet']], alt:'People sharing food, and a black booklet with a handwritten Arabic title'},
@@ -166,50 +182,60 @@ const PAGES = [
   {id:'maryam', part:'Bread', alt:'A miniature painting of Maryam and her child under a palm tree'},
   {id:'closed', part:'Cover', end:true, alt:'The closed book'}
 ];
-const STRIPS = [
-  ['A1','Al-Seeb','s02'],['A2','Northern entrance','s04'],['A3','Ottoman flagpole','s06'],['A4','Courtyard well','s08'],
-  ['A5','Temple below','s09'],['A6',"The women's pool",'s11'],['A7','Tributary to Darin','s13'],
-  ['E1','Ain al-Awda','s02'],['E2','The castle is Portuguese','s07'],['E3','Tarut, early 1900s','s08'],['E4','The tell','s11'],
-  ['S','Speculation','s09'],['N','Not located','s09']];
-const ROWS = {A:[740,245,680,180], E:[740,405,680,200], S:[740,580,680,190], N:[740,760,680,200]};
 const W = 1440, H = 1000;
 const $ = id => document.getElementById(id);
 const at = id => PAGES.findIndex(p => p.id === id);
-const src = p => 'images/' + p.id + '.jpg';
+const src = p => 'images/' + (p.tab ? 'card-' : '') + p.id + '.jpg';
 let i = 0, z = null, fit = {s:1,x:0,y:0}, loaded = {};
 
 function load(p){ if(p && !loaded[p.id]){ const m = new Image(); m.src = src(p); loaded[p.id] = m; } }
 function step(d){
-  let n = i + d;
-  // Outside the open tabs, the strips are skipped.
-  if(!PAGES[i].strip) while(PAGES[n] && PAGES[n].strip) n += d;
+  let n = i + d; const tab = PAGES[i].tab;
+  // Inside a tab: its own cards, and past the first or the last one the tab closes.
+  if(tab) return PAGES[n].tab === tab ? n : at('tabs');
+  while(PAGES[n] && PAGES[n].tab) n += d;
   return n;
 }
-function show(n, focus){
+function show(n){
   if(n < 0 || n >= PAGES.length) return;
+  const near = z && PAGES[i].tab && PAGES[i].tab === PAGES[n].tab;  // stay close while reading one tab
   i = n; const p = PAGES[i];
   $('page').src = src(p); $('page').alt = p.alt;
   const note = p.sub || p.hint;
   $('where').textContent = p.end ? 'The end' : p.part;
   if(note){ const e = document.createElement('i'); e.textContent = ', ' + note.charAt(0).toLowerCase() + note.slice(1); $('where').append(e); }
   $('prev').disabled = i === 0; $('next').disabled = i === PAGES.length - 1;
-  $('spots').replaceChildren(...(p.spots || []).map(([edge,to,label]) => {
-    const pts = edge.split(' ').map(q => q.split(',').map(Number)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
-    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
-    const b = document.createElement('button'); b.className = 'spot'; b.title = label; b.setAttribute('aria-label', label);
-    b.style.cssText = `left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
-    const piece = document.createElement('i');
-    piece.style.cssText = `background-image:url(${src(p)});background-size:${W/w*100}% ${H/h*100}%;background-position:${x/(W-w)*100}% ${y/(H-h)*100}%;clip-path:polygon(${pts.map(q => (q[0]-x)/w*100 + '% ' + (q[1]-y)/h*100 + '%').join()})`;
-    b.append(piece); b.addEventListener('click', () => show(at(to))); return b;
-  }));
-  $('sources').hidden = !(p.strip || p.id === 'tabs');
+  $('spots').replaceChildren(...(p.spots || []).map(([edge, to, label]) => spot(p, edge, label, () => show(at(to)))));
+  if(p.tab){
+    const {flap, face} = TABS[p.tab];
+    for(const [k, t] of Object.entries(TABS)) if(k !== p.tab) $('spots').append(spot(p, t.edge, t.name, () => show(at(t.first)), 'still'));
+    $('spots').append(spot(p, flap, 'Close the tab', () => show(at('tabs')), 'flat'), spot(p, face, 'Read closer', closer, 'flat closer'));
+  }
   for(const b of $('parts').children){ const on = b.textContent === p.part && !p.end; b.setAttribute('aria-current', on); if(on) center(b); }
-  for(const b of $('sources').children) b.setAttribute('aria-current', !!focus && b.dataset.key === focus);
   // The closed book keeps the plain address, so a copied link still opens with the film.
   history.replaceState(null, '', p.id === 'cover' ? location.href.split('#')[0] : '#' + p.id);
-  layout(); setZoom(focus ? ROWS[focus[0]] : null);
+  layout(); if(near) closer(); else setZoom(null);
   load(PAGES[step(1)]); load(PAGES[step(-1)]); (p.spots || []).forEach(s => load(PAGES[at(s[1])]));
-  if(p.strip){ load(PAGES[i+1]); load(PAGES[i-1]); }
+}
+// A button over one piece of the picture. Booklets and closed tabs carry their own cut-out, so they can lift.
+function spot(p, edge, label, act, kind){
+  const pts = edge.split(' ').map(q => q.split(',').map(Number)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  const b = document.createElement('button'); b.className = 'spot ' + (kind || ''); b.title = label; b.setAttribute('aria-label', label);
+  b.style.cssText = `left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
+  b.addEventListener('click', act);
+  if(!/flat/.test(kind)){
+    const piece = document.createElement('i');
+    piece.style.cssText = `background-image:url(${src(p)});background-size:${W/w*100}% ${H/h*100}%;background-position:${x/(W-w)*100}% ${y/(H-h)*100}%;clip-path:polygon(${pts.map(q => (q[0]-x)/w*100 + '% ' + (q[1]-y)/h*100 + '%').join()})`;
+    b.append(piece);
+  }
+  return b;
+}
+// Come closer to the open card, or to the middle of the page.
+function closer(){
+  const t = TABS[PAGES[i].tab]; if(!t) return zoomIn(W/2, 330);
+  const pts = t.face.split(' ').map(q => q.split(',').map(Number)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  setZoom([Math.min(...xs) - 15, Math.min(...ys) - 15, Math.max(...xs) - Math.min(...xs) + 30, Math.max(...ys) - Math.min(...ys) + 30]);
 }
 function center(b){ const n = b.parentNode; n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; }
 function layout(){
@@ -246,7 +272,7 @@ function go(d){
 
 $('left').addEventListener('click', () => go(-1)); $('right').addEventListener('click', () => go(1));
 $('prev').addEventListener('click', () => go(-1)); $('next').addEventListener('click', () => go(1));
-$('zoom').addEventListener('click', () => z ? setZoom(null) : zoomIn(W/2, 330));
+$('zoom').addEventListener('click', () => z ? setZoom(null) : closer());
 // The waqf document slides over the page, outside the book.
 function waqf(open){
   $('waqf').hidden = !open;
@@ -260,8 +286,8 @@ addEventListener('keydown', e => {
   if(e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
   else if(e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
   else if(e.key === 'Home') show(0);
-  else if(e.key === 'Escape') setZoom(null);
-  else if(e.key === 'z') z ? setZoom(null) : zoomIn(W/2, 330);
+  else if(e.key === 'Escape'){ if(!z && PAGES[i].tab) show(at('tabs')); else setZoom(null); }
+  else if(e.key === 'z') z ? setZoom(null) : closer();
   else return;
   e.preventDefault();
 });
@@ -287,10 +313,6 @@ addEventListener('hashchange', () => { const n = at(location.hash.slice(1)); if(
 for(const name of [...new Set(PAGES.map(p => p.part))]){
   const b = document.createElement('button'); b.textContent = name;
   b.addEventListener('click', () => show(PAGES.findIndex(p => p.part === name))); $('parts').append(b);
-}
-for(const [key,name,id] of STRIPS){
-  const b = document.createElement('button'); b.textContent = key + ' ' + name; b.dataset.key = key;
-  b.addEventListener('click', () => { show(at(id), key); center(b); }); $('sources').append(b);
 }
 
 // The opening film: the bandana unfolds, then the film stops on the closed book and the pages take over.
@@ -328,7 +350,8 @@ function startFilm(){
   clip.muted = true;
   const p = clip.play(); if(p) p.catch(() => endFilm('wrap3'));
 }
-const first = at(location.hash.slice(1));
+// Older links to the sources open the page with the four tabs.
+const first = at(location.hash.slice(1).replace(/^s\d\d$/, 'tabs'));
 if(first >= 0) show(first);
 else if(matchMedia('(prefers-reduced-motion: reduce)').matches) show(0);
 else startFilm();
