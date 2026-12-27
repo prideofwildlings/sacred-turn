@@ -56,9 +56,21 @@ button:disabled{opacity:.3;cursor:default}
 #waqf div{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#000;color:#9b968b;font-size:16px;border-left:1px solid #55524c}
 #waqf img{display:block;width:100%}
 @media(max-width:700px){#tab{top:auto;bottom:16px;transform:none;writing-mode:horizontal-tb;padding:10px 12px}#waqf{width:100%}}
+/* The opening film. It covers the page, then lands exactly on the closed book. */
+#film{position:fixed;inset:0;background:#000;overflow:hidden;z-index:4;transition:opacity .5s}
+#film[hidden]{display:none}
+#film.done{opacity:0;pointer-events:none}
+#film video{position:absolute;left:0;top:0;width:1440px;height:1440px;transform-origin:0 0}
+#film.land video{transition:transform .9s ease-in-out}
+#skip{position:absolute;right:12px;bottom:14px;color:#9b968b}
+#skip:hover{color:#fff}
 </style>
 </head>
 <body>
+<div id="film" hidden>
+  <video src="opening.mp4" poster="images/opening-first.jpg" muted playsinline preload="none" width="1440" height="1440" aria-label="A folded blue bandana opens and shows the white book inside"></video>
+  <button id="skip">Skip</button>
+</div>
 <header>
   <p><b>Sacred Turn</b> <span>&nbsp; Jawad Alsalem, Columbia GSAPP, Fall 2026</span></p>
   <button id="zoom" aria-pressed="false">Zoom in</button>
@@ -155,7 +167,8 @@ function show(n, focus){
   $('sources').hidden = !(p.strip || p.id === 'tabs');
   for(const b of $('parts').children){ const on = b.textContent === p.part && !p.end; b.setAttribute('aria-current', on); if(on) center(b); }
   for(const b of $('sources').children) b.setAttribute('aria-current', !!focus && b.dataset.key === focus);
-  history.replaceState(null, '', '#' + p.id);
+  // The closed book keeps the plain address, so a copied link still opens with the film.
+  history.replaceState(null, '', p.id === 'cover' ? location.href.split('#')[0] : '#' + p.id);
   layout(); setZoom(focus ? ROWS[focus[0]] : null);
   load(PAGES[step(1)]); load(PAGES[step(-1)]); (p.spots || []).forEach(s => load(PAGES[at(s[4])]));
   if(p.strip){ load(PAGES[i+1]); load(PAGES[i-1]); }
@@ -199,6 +212,7 @@ function waqf(open){
 $('tab').addEventListener('click', e => { if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); waqf(true); });
 $('shut').addEventListener('click', () => waqf(false));
 addEventListener('keydown', e => {
+  if(filming){ if(e.key === 'Escape') endFilm(); return; }
   if(!$('waqf').hidden){ if(e.key === 'Escape') waqf(false); return; }
   if(e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
   else if(e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
@@ -235,7 +249,46 @@ for(const [key,name,id] of STRIPS){
   const b = document.createElement('button'); b.textContent = key + ' ' + name; b.dataset.key = key;
   b.addEventListener('click', () => { show(at(id), key); center(b); }); $('sources').append(b);
 }
-show(Math.max(0, at(location.hash.slice(1))));
+
+// The opening film: the bandana unfolds, then the film stops on the closed book and the pages take over.
+// It is left out for direct links to a page, for reduced motion, and where the browser will not play it.
+const film = $('film'), clip = film.querySelector('video'), rest = document.querySelectorAll('header,main,footer,#tab');
+const LAND = 4;  // seconds: from here the film moves to the exact place of the book
+let filming = false, waited = 0, watch;
+function frameFilm(){
+  const v = $('view').getBoundingClientRect(), size = Math.min(innerWidth, innerHeight), landed = film.classList.contains('land');
+  const x = landed ? v.left + fit.x : (innerWidth - size)/2, y = landed ? v.top + fit.y - 220*fit.s : (innerHeight - size)/2;
+  clip.style.transform = `translate(${x}px,${y}px) scale(${landed ? fit.s : size/W})`;
+}
+function endFilm(page = 'cover'){
+  if(!filming) return;
+  filming = false; clearInterval(watch); clip.pause();
+  if(page !== 'cover') show(at(page));
+  rest.forEach(e => e.inert = false); film.classList.add('done');
+  setTimeout(() => { film.hidden = true; clip.removeAttribute('src'); clip.load(); }, 600);
+}
+function startFilm(){
+  filming = true; film.hidden = false; rest.forEach(e => e.inert = true);
+  show(at('cover')); frameFilm();
+  clip.addEventListener('timeupdate', () => { if(filming && clip.currentTime >= LAND && !film.classList.contains('land')){ film.classList.add('land'); frameFilm(); } });
+  clip.addEventListener('ended', () => endFilm());
+  clip.addEventListener('error', () => endFilm('wrap3'));
+  $('skip').addEventListener('click', () => endFilm());
+  addEventListener('resize', () => { if(filming) frameFilm(); });
+  // If the film does not move for five seconds, open the book instead.
+  let last = 0;
+  watch = setInterval(() => {
+    if(document.hidden) return;
+    if(clip.currentTime === last) waited++; else { waited = 0; last = clip.currentTime; }
+    if(waited >= 5) endFilm(last ? 'cover' : 'wrap3');
+  }, 1000);
+  clip.muted = true;
+  const p = clip.play(); if(p) p.catch(() => endFilm('wrap3'));
+}
+const first = at(location.hash.slice(1));
+if(first >= 0) show(first);
+else if(matchMedia('(prefers-reduced-motion: reduce)').matches) show(0);
+else startFilm();
 </script>
 </body>
 </html>
