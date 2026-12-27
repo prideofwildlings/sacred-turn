@@ -6,6 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Sacred Turn, a book by Jawad Alsalem. Turn the pages, open the tabs and the booklets.">
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prideofwildlings.github.io/sacred-turn/">
+<meta property="og:title" content="Sacred Turn">
+<meta property="og:description" content="A research book on Tarut Island, by Jawad Alsalem. Columbia GSAPP, Fall 2026.">
+<meta property="og:image" content="https://prideofwildlings.github.io/sacred-turn/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white book on an open blue bandana">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:,">
 <style>
@@ -56,6 +65,15 @@ button:disabled{opacity:.3;cursor:default}
 #waqf div{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#000;color:#9b968b;font-size:16px;border-left:1px solid #55524c}
 #waqf img{display:block;width:100%}
 @media(max-width:700px){#tab{top:auto;bottom:16px;transform:none;writing-mode:horizontal-tb;padding:10px 12px}#waqf{width:100%}}
+/* The last page stays underneath while the next one fades in. */
+#book img{position:absolute;inset:0}
+#page.in{animation:in .28s ease-out}
+@keyframes in{from{opacity:0}}
+/* The first time a page is seen, its booklet or tabs show their outline once. */
+.spot.glow{animation:glow 2.2s .35s ease-in-out}
+@keyframes glow{30%,55%{border-color:#c8371f}}
+#line{position:fixed;left:0;bottom:0;width:100%;height:1px;background:#8a857b;transform:scaleX(0);transform-origin:0 0;transition:transform .4s ease-out}
+@media(prefers-reduced-motion:reduce){#page.in{animation:none}.spot.glow{animation:none;border-color:#c8371f88}#line{transition:none}}
 /* The opening film. It covers the page, then lands exactly on the closed book. */
 #film{position:fixed;inset:0;background:#000;overflow:hidden;z-index:4;transition:opacity .5s}
 #film[hidden]{display:none}
@@ -77,6 +95,7 @@ button:disabled{opacity:.3;cursor:default}
 </header>
 <main id="view">
   <div id="book">
+    <img id="last" alt="" hidden>
     <img id="page" alt="">
     <button id="left" aria-label="Previous page"></button>
     <button id="right" aria-label="Next page"></button>
@@ -92,6 +111,7 @@ button:disabled{opacity:.3;cursor:default}
   <nav id="sources" aria-label="Sources" hidden></nav>
   <nav id="parts" aria-label="Parts of the book"></nav>
 </footer>
+<div id="line" aria-hidden="true"></div>
 <a id="tab" href="waqfiyya.pdf" target="_blank" rel="noopener" aria-controls="waqf">Waqfiyya</a>
 <aside id="waqf" aria-label="Waqfiyya, studio project" hidden>
   <div><span>Studio project</span><button id="shut">Close</button></div>
@@ -142,7 +162,7 @@ const W = 1440, H = 1000;
 const $ = id => document.getElementById(id);
 const at = id => PAGES.findIndex(p => p.id === id);
 const src = p => 'images/' + p.id + '.jpg';
-let i = 0, z = null, fit = {s:1,x:0,y:0}, loaded = {};
+let filming = false, i = 0, z = null, fit = {s:1,x:0,y:0}, loaded = {};
 
 function load(p){ if(p && !loaded[p.id]){ const m = new Image(); m.src = src(p); loaded[p.id] = m; } }
 function step(d){
@@ -151,19 +171,34 @@ function step(d){
   if(!PAGES[i].strip) while(PAGES[n] && PAGES[n].strip) n += d;
   return n;
 }
+const seen = new Set(), main = PAGES.filter(p => !p.strip);
+// Fade the next page in over the last one, once its picture is ready.
+async function turn(url){
+  const page = $('page'), last = $('last'), old = page.getAttribute('src');
+  if(old === url) return;
+  page.classList.remove('in');
+  if(!old){ page.src = url; return; }
+  if(page.style.opacity !== '0'){ last.src = old; last.hidden = false; }
+  page.style.opacity = 0; page.src = url;
+  try { await page.decode(); } catch(e){}
+  if(page.getAttribute('src') !== url) return;
+  page.style.opacity = ''; page.classList.add('in');
+}
 function show(n, focus){
   if(n < 0 || n >= PAGES.length) return;
   i = n; const p = PAGES[i];
-  $('page').src = src(p); $('page').alt = p.alt;
+  turn(src(p)); $('page').alt = p.alt;
   const note = p.sub || p.hint;
   $('where').textContent = p.end ? 'The end' : p.part;
   if(note){ const e = document.createElement('i'); e.textContent = ', ' + note.charAt(0).toLowerCase() + note.slice(1); $('where').append(e); }
   $('prev').disabled = i === 0; $('next').disabled = i === PAGES.length - 1;
   $('spots').replaceChildren(...(p.spots || []).map(([x,y,w,h,to,label]) => {
-    const b = document.createElement('button'); b.className = 'spot'; b.title = label; b.setAttribute('aria-label', label);
+    const b = document.createElement('button'); b.className = seen.has(p.id) ? 'spot' : 'spot glow'; b.title = label; b.setAttribute('aria-label', label);
     b.style.cssText = `left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
     b.addEventListener('click', () => show(at(to))); return b;
   }));
+  if(!filming) seen.add(p.id);
+  $('line').style.transform = `scaleX(${p.strip ? main.indexOf(PAGES[at('tabs')]) / (main.length-1) : main.indexOf(p) / (main.length-1)})`;
   $('sources').hidden = !(p.strip || p.id === 'tabs');
   for(const b of $('parts').children){ const on = b.textContent === p.part && !p.end; b.setAttribute('aria-current', on); if(on) center(b); }
   for(const b of $('sources').children) b.setAttribute('aria-current', !!focus && b.dataset.key === focus);
@@ -254,7 +289,7 @@ for(const [key,name,id] of STRIPS){
 // It is left out for direct links to a page, for reduced motion, and where the browser will not play it.
 const film = $('film'), clip = film.querySelector('video'), rest = document.querySelectorAll('header,main,footer,#tab');
 const LAND = 4;  // seconds: from here the film moves to the exact place of the book
-let filming = false, waited = 0, watch;
+let waited = 0, watch;
 function frameFilm(){
   const v = $('view').getBoundingClientRect(), size = Math.min(innerWidth, innerHeight), landed = film.classList.contains('land');
   const x = landed ? v.left + fit.x : (innerWidth - size)/2, y = landed ? v.top + fit.y - 220*fit.s : (innerHeight - size)/2;
