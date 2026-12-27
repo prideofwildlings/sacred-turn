@@ -43,6 +43,11 @@ nav button[aria-current=true]{color:#fff;text-decoration:underline;text-underlin
 button:disabled{opacity:.3;cursor:default}
 @media(min-width:701px){#sources{flex-wrap:wrap;justify-content:center;overflow:visible}}
 @media(max-width:700px){header,footer{padding-left:12px;padding-right:12px}header p span{display:none}#where{min-width:0;flex:1;font-size:17px}#turn{width:100%}}
+/* Minimal: only Back and Next are shown under the book. */
+#where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);min-width:0}
+#sources,#parts{display:none!important}
+#turn{gap:48px;justify-content:center}
+#turn button{color:#9b968b}
 </style>
 </head>
 <body>
@@ -60,7 +65,7 @@ button:disabled{opacity:.3;cursor:default}
 </main>
 <footer>
   <div id="turn">
-    <button id="prev">Previous</button>
+    <button id="prev">Back</button>
     <p id="where" aria-live="polite"></p>
     <button id="next">Next</button>
   </div>
