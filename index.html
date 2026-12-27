@@ -102,7 +102,7 @@ button:disabled{opacity:.3;cursor:default}
 background:linear-gradient(180deg,rgba(255,236,200,.1),rgba(255,236,200,.03)),rgba(20,16,12,.74);border:1px solid rgba(255,236,200,.3);
 -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 1px 1px 0 rgba(255,246,224,.28),0 12px 34px rgba(0,0,0,.5);animation:come .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes come{from{transform:translateX(calc(100% + 20px))}}
-@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}#film #cloth .b,#film #cloth .c{transform:none}}
 header:has(~#design:not([hidden]),~#waqf:not([hidden])) #tools{visibility:hidden}
 .sheet>div{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 14px 12px 24px;color:#b5ad9d;font-size:16px}
 .sheet>:last-child{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,236,200,.3) transparent}
@@ -197,11 +197,16 @@ header{padding-top:12px;padding-bottom:8px;font-size:16px}
 @media(hover:none){.shut,.look,#tools button,#turn button{position:relative}.beside #prev,.beside #next{position:fixed}.shut::after,#tools button::after,#turn button::after{content:"";position:absolute;inset:-4px;border-radius:50%}.shut::after,.look::after{content:"";position:absolute;inset:-4px -4px;border-radius:50%}}
 /* A phone held upright. */
 @media(max-width:700px) and (orientation:portrait){
-footer{padding-bottom:58px}
-#turn{gap:44px}#turn #finger{display:none!important}
-#turn button{width:52px;height:52px}#turn button svg{width:24px;height:24px}
+footer{padding:10px 12px calc(52px + var(--lift,6px))}
+#turn{gap:36px}#turn #finger{display:none!important}
+#turn button{width:68px;height:68px}#turn button svg{width:30px;height:30px}
 #words{flex-direction:row;left:4px;bottom:4px}#side{flex-direction:row;right:4px;bottom:4px}
-#words button,#side a{padding:12px 8px;font-size:15px;line-height:20px}
+/* Everything a thumb presses is at least 48 px, with room between (Apple asks 44, Google 48). Reading text is 17 px, as on an iPhone. */
+#words,#side{gap:8px}#words button,#side a{padding:14px 8px;font-size:16px;line-height:20px}
+#tools{gap:10px}#lamp,#sound{width:48px;height:48px}#sound svg{width:24px;height:24px}#lamp svg{width:28px;height:28px}
+header{padding-top:8px;padding-bottom:6px;font-size:17px}
+.sheet .shut,.look{width:44px;height:44px}.shut svg,.look svg{width:20px;height:20px}.sheet>div .pair{gap:8px}
+.sheet article,.sheet .lead,#contact p{font-size:17px}.sheet h2{font-size:12px}.sheet small{font-size:12px}#contact{width:260px}#contact p a{display:inline-block;padding:10px 0}
 /* Fingers bring the book closer, so the magnifier is not needed here. */
 #zoom{display:none}
 .near #lamp{visibility:visible}
@@ -215,29 +220,41 @@ footer{padding-bottom:58px}
 #waqf{--w:min(720px,52vw);width:var(--w);height:min(var(--tall) - 24px,var(--w)*1.5455 + 52px);max-height:none;top:max(12px,calc((var(--tall) - var(--w)*1.5455 - 52px)/2));bottom:auto;margin:0}
 #design .paper{aspect-ratio:auto}.paper{-webkit-overflow-scrolling:touch}
 @media(max-width:700px){#design{--w:min(100vw - 24px,var(--tall) - 78px);left:auto}#waqf{--w:calc(100vw - 24px)}}
-@media(max-width:350px) and (orientation:portrait){#words button,#side a{padding:12px 6px;font-size:14px}}
+@media(max-width:350px) and (orientation:portrait){#words button,#side a{padding:14px 5px;font-size:15px}}
 /* The opening film. It covers the page, then lands exactly on the closed book. */
 #film{position:fixed;inset:0;background:#000;overflow:hidden;z-index:4;transition:opacity .5s}
 #film[hidden]{display:none}
 #film.done{opacity:0;pointer-events:none}
-#film video,#stills{position:absolute;left:0;top:0;width:1440px;height:1440px;transform-origin:0 0}
-#film.land video,#film.land #stills{transition:transform .9s ease-in-out}
-#stills[hidden]{display:none}
-#stills img{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;opacity:0}
-#stills img.on{opacity:1}
-/* The camera of the film: the book grows to its last place while the cloth goes dark. */
-#stills img:nth-child(4){clip-path:polygon(51% 17.600%,96% 18.500%,97% 44%,92.300% 83.500%,48% 82.300%);transform:translate(102.660px,303.030px) scale(.61843)}
-#stills.down img:nth-child(3),#stills.down img:nth-child(4){transition:transform 1.700s cubic-bezier(.6,0,.3,1),opacity .6s linear .75s}
-#stills.down img:nth-child(3){transform:translate(-166px,-490px) scale(1.617);opacity:0;transition-delay:0s,.95s}
-#stills.down img:nth-child(4){transform:none;opacity:1}
+#film video{position:absolute;left:0;top:0;width:1440px;height:1440px;transform-origin:0 0}
+#film.land video{transition:transform .9s ease-in-out}
+#film video[hidden],#cloth[hidden]{display:none}
+#cloth,#cloth div,#cloth img{position:absolute;left:0;top:0;width:1440px;height:1440px}
+#cloth{transform-origin:0 0;opacity:0;transition:opacity .4s}
+#cloth.one{opacity:1}
+/* Each piece turns on the fold it hangs from: b is the cloth half open, c is the cloth open. */
+#cloth .b,#cloth .c{opacity:0;transition:opacity .3s,transform .7s cubic-bezier(.45,.05,.25,1)}
+.b{clip-path:inset(429px 0 379px 0)}.c{clip-path:inset(0 440px 0 532px)}
+#cloth .up{clip-path:inset(0 0 1010px 0);transform-origin:0 430px;transform:scaleY(0)}
+#cloth .low{clip-path:inset(1060px 0 0 0);transform-origin:0 1061px;transform:scaleY(0)}
+#cloth .left{clip-path:inset(0 907px 0 0);transform-origin:533px 0;transform:scaleX(0)}
+#cloth .right{clip-path:inset(0 0 0 999px);transform-origin:1000px 0;transform:scaleX(0)}
+#cloth.two .b,#cloth.three .c{opacity:1;transform:none}
+#cloth.two .low,#cloth.three .right{transition-delay:.12s}
+#cloth .book{clip-path:polygon(51% 17.600%,96% 18.500%,97% 44%,92.300% 83.500%,48% 82.300%);transform-origin:0 0;transform:translate(102.660px,303.030px) scale(.61843);opacity:0}
+/* One move: the book grows to its place while the cloth goes dark. */
+#film.land #cloth{transition:transform 1.500s cubic-bezier(.5,0,.2,1)}
+#film.land #cloth div{opacity:0;transition:opacity .8s ease-in .45s}
+#film.land #cloth .book{opacity:1;transition:opacity .4s}
 #skip{position:absolute;right:12px;bottom:14px;color:#9b968b}
 #skip:hover{color:#fff}
 </style>
 </head>
 <body>
 <div id="film" hidden>
-  <video muted playsinline preload="none" width="1440" height="1440" aria-label="A folded blue bandana opens and shows the white book inside"></video>
-  <div id="stills" role="img" aria-label="A folded blue bandana opens and shows the white book inside" hidden><img alt=""><img alt=""><img alt=""><img alt=""></div>
+  <video hidden muted playsinline preload="none" width="1440" height="1440" aria-label="A folded blue bandana opens and shows the white book inside"></video>
+  <div id="cloth" hidden role="img" aria-label="A folded blue bandana opens and shows the white book inside">
+    <div><img alt=""><img class="b" alt=""><img class="b up" alt=""><img class="b low" alt=""><img class="c" alt=""><img class="c left" alt=""><img class="c right" alt=""></div><img class="book" alt="">
+  </div>
   <button id="skip">Skip</button>
 </div>
 <header>
@@ -446,8 +463,11 @@ function center(b){ const n = b.parentNode; n.scrollLeft = b.offsetLeft - n.offs
 // On a phone held upright the book reaches the edges of the screen, and the closed book lies in the middle.
 const upright = matchMedia('(max-width:700px) and (orientation:portrait)');
 function layout(){
-  const v = $('view'), s = Math.min(v.clientWidth*(upright.matches ? 1.045 : 1) / W, v.clientHeight / H);
-  fit = {s, x:(v.clientWidth - W*s)/2 - (upright.matches && /^(cover|closed)$/.test(PAGES[i].id) ? 321*s : 0), y:(v.clientHeight - H*s)/2};
+  const v = $('view');
+  // There the arrows stand close under the book, and both together lie in the middle, well away from the words.
+  if(upright.matches) document.body.style.setProperty('--lift', Math.max(6, (innerHeight - v.offsetTop - 52 - 88 - v.clientWidth*1.045*H/W)/2) + 'px');
+  const s = Math.min(v.clientWidth*(upright.matches ? 1.045 : 1) / W, v.clientHeight / H);
+  fit = {s, x:(v.clientWidth - W*s)/2 - (upright.matches && /^(cover|closed)$/.test(PAGES[i].id) ? 321*s : 0), y:upright.matches ? Math.max(0, v.clientHeight - H*s - 10) : (v.clientHeight - H*s)/2};
   $('book').style.width = W*s + 'px'; $('book').style.height = H*s + 'px';
   // Each arrow stands beside the page it turns. Without room there, both stay under the book.
   const beside = fit.x >= 100, box = v.getBoundingClientRect(), css = $('turn').style;
@@ -746,59 +766,63 @@ addEventListener('pointerup', () => { if(room.on && room.ac && room.ac.state !==
 document.addEventListener('visibilitychange', () => { if(room.ac && room.on) document.hidden ? room.ac.suspend() : room.ac.resume(); });
 
 // The opening film: the bandana unfolds, then the film stops on the closed book and the pages take over.
-// It is left out for direct links to a page. Phones, and browsers that will not play it, get the same opening as four pictures.
-const film = $('film'), clip = film.querySelector('video'), rest = document.querySelectorAll('header,main,footer,#side,#words');
+// It is left out for direct links to a page. Phones often refuse to play a film by itself, so they unfold the cloth from
+// four pictures of it; so does a computer that will not play it. With reduced motion the pictures only change.
+const film = $('film'), clip = film.querySelector('video'), cloth = $('cloth'), rest = document.querySelectorAll('header,main,footer,#side,#words');
 const LAND = 4;  // seconds: from here the film moves to the exact place of the book
-let filming = false, waited = 0, watch;
+let filming = false, steps = [], waited = 0, watch;
 function frameFilm(){
-  const v = $('view').getBoundingClientRect(), size = Math.min(innerWidth, innerHeight), landed = film.classList.contains('land');
-  const x = landed ? v.left + fit.x : (innerWidth - size)/2, y = landed ? v.top + fit.y - 220*fit.s : (innerHeight - size)/2;
-  clip.style.transform = $('stills').style.transform = `translate(${x}px,${y}px) scale(${landed ? fit.s : size/W})`;
+  const v = $('view').getBoundingClientRect(), s = fit.s, landed = film.classList.contains('land');
+  if(!clip.hidden){
+    const size = Math.min(innerWidth, innerHeight), x = landed ? v.left + fit.x : (innerWidth - size)/2, y = landed ? v.top + fit.y - 220*s : (innerHeight - size)/2;
+    clip.style.transform = `translate(${x}px,${y}px) scale(${landed ? s : size/W})`; return;
+  }
+  const size = Math.min(innerWidth, innerHeight)*.96;
+  // At the end the book in the open cloth lies exactly on the closed book of the page.
+  const [x, y, k] = landed ? [v.left + fit.x - 166*s, v.top + fit.y - 710*s, s*1.617] : [(innerWidth - size)/2, (innerHeight - size)/2, size/W];
+  cloth.style.transform = `translate(${x}px,${y}px) scale(${k})`;
 }
-function endFilm(page = 'cover'){
+function endFilm(){
   if(!filming) return;
-  filming = false; clearInterval(watch); steps.forEach(clearTimeout); clip.pause();
-  if(page !== 'cover') show(at(page));
+  filming = false; steps.forEach(clearTimeout); clearInterval(watch); clip.pause();
   rest.forEach(e => e.inert = false); film.classList.add('done'); lampOn(!calm.matches); setTimeout(() => glow($('next'), 'glow'), 900);
   setTimeout(() => { film.hidden = true; clip.removeAttribute('src'); clip.load(); }, 600);
 }
-let steps = [];
-function playStills(){
-  if(!filming || !$('stills').hidden) return;
-  clearInterval(watch); clip.pause(); clip.hidden = true; $('stills').hidden = false;
-  const pics = [...$('stills').children], one = n => pics.forEach((e, k) => e.classList.toggle('on', k === n));
-  const ready = pics.map((e, k) => { e.src = `images/film-${k+1}.jpg`; return e.decode ? e.decode() : new Promise((yes, no) => { e.onload = yes; e.onerror = no; }); });
-  ready[0].then(() => one(0)).catch(() => {});
-  const slow = setTimeout(() => endFilm(), 10000); steps.push(slow);
-  Promise.all(ready).then(() => {
-    if(!filming) return;
-    clearTimeout(slow); one(0);
-    const then = (ms, f) => steps.push(setTimeout(() => { if(filming) f(); }, ms));
-    then(1200, () => one(1)); then(2000, () => one(2));
-    if(calm.matches){ then(2900, () => endFilm()); return; }
-    then(2900, () => $('stills').classList.add('down'));
-    then(3700, () => { film.classList.add('land'); frameFilm(); });
-    then(4700, () => endFilm());
-  }).catch(() => endFilm());
-}
 function startFilm(){
   filming = true; film.hidden = false; rest.forEach(e => e.inert = true);
-  show(at('cover')); frameFilm();
-  clip.addEventListener('timeupdate', () => { if(filming && clip.currentTime >= LAND && !film.classList.contains('land')){ film.classList.add('land'); frameFilm(); } });
-  clip.addEventListener('ended', () => endFilm());
-  clip.addEventListener('error', () => { if(clip.hasAttribute('src')) playStills(); });
-  $('skip').addEventListener('click', () => endFilm());
+  show(at('cover'));
+  $('skip').addEventListener('click', endFilm);
   addEventListener('resize', () => { if(filming) frameFilm(); });
-  if(calm.matches || Math.min(innerWidth, innerHeight) <= 700 && navigator.maxTouchPoints) return playStills();
-  // If the film does not move for four seconds, show the pictures instead.
+  if(calm.matches || Math.min(innerWidth, innerHeight) <= 700 && navigator.maxTouchPoints) return unfold();
+  clip.hidden = false; frameFilm();
+  clip.addEventListener('timeupdate', () => { if(filming && clip.currentTime >= LAND && !film.classList.contains('land')){ film.classList.add('land'); frameFilm(); } });
+  clip.addEventListener('ended', endFilm);
+  clip.addEventListener('error', () => { if(clip.hasAttribute('src')) unfold(); });
   let last = 0;
-  watch = setInterval(() => {
+  watch = setInterval(() => {  // the film stands still for five seconds
     if(document.hidden) return;
     if(clip.currentTime === last) waited++; else { waited = 0; last = clip.currentTime; }
-    if(waited >= 4) last ? endFilm() : playStills();
+    if(waited >= 5) last ? endFilm() : unfold();
   }, 1000);
   clip.poster = 'images/opening-first.jpg'; clip.src = 'opening.mp4'; clip.muted = true;
-  const p = clip.play(); if(p) p.catch(() => playStills());
+  const p = clip.play(); if(p) p.catch(unfold);
+}
+function unfold(){
+  if(!filming || !cloth.hidden) return;
+  clearInterval(watch); clip.pause(); clip.hidden = true; cloth.hidden = false; frameFilm();
+  const then = (ms, f) => steps.push(setTimeout(() => { if(filming) f(); }, ms));
+  const pics = [...cloth.querySelectorAll('img')], name = e => e.className.startsWith('b') ? e.className === 'book' ? 4 : 2 : e.className ? 3 : 1;
+  const ready = pics.map(e => { e.src = `images/film-${name(e)}.jpg`; return e.decode(); });
+  ready[0].then(() => cloth.classList.add('one')).catch(() => {});
+  then(12000, endFilm);  // a very slow line: open the book instead
+  Promise.all(ready).then(() => {
+    if(!filming) return;
+    steps.forEach(clearTimeout);
+    then(900, () => cloth.classList.add('two')); then(1850, () => cloth.classList.add('three'));
+    if(calm.matches) return then(3200, endFilm);
+    then(3100, () => { film.classList.add('land'); frameFilm(); });
+    then(4600, endFilm);
+  }).catch(endFilm);
 }
 // Older links to the sources open the page with the four tabs.
 // The light follows the cursor or the finger. Where nobody points, it waits over what is open, or opens next.
