@@ -620,9 +620,9 @@ function small(ac, from){
 // The side switch of an iPhone silences web pages. Whoever presses the sound button wants to hear it.
 let hush = null;
 function aloud(on){
-  if(navigator.audioSession){ try{ navigator.audioSession.type = on ? 'playback' : 'auto'; }catch(e){} return; }
+  if(navigator.audioSession){ try{ navigator.audioSession.type = on ? 'playback' : 'auto'; }catch(e){} }
   if(!hand) return;
-  if(!hush){  // older iPhones: a silent track, played as media, opens the way
+  if(!hush){  // a silent track, played as media, opens the way
     const n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, k) => b[o+k] = c.charCodeAt(0));
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
     hush = new Audio(URL.createObjectURL(new Blob([b], {type:'audio/wav'}))); hush.loop = true;
@@ -748,22 +748,40 @@ const room = {
   hit(near, heavy){ if(this.on && this.hall && near) this.hall.hit(near, heavy); },
   set(on){
     this.on = on; $('sound').setAttribute('aria-pressed', on);
+    if(on) aloud(true);
     if(on && !this.ac){
       this.ac = new (window.AudioContext || window.webkitAudioContext)(); this.hall = hall(this.ac);
       this.gain = this.ac.createGain(); this.gain.gain.value = 0; this.hall.out.connect(this.gain); small(this.ac, this.gain);
     }
     clearInterval(this.timer); clearTimeout(this.rest);
-    aloud(on);
-    if(on){ this.ac.resume(); this.toneAt = this.ac.currentTime + (hand ? .2 : 1.5); this.dropAt = this.ac.currentTime + 4; this.beatAt = this.ac.currentTime + 1; this.callAt = this.ac.currentTime + 3; this.count = 0; this.timer = setInterval(() => this.live(), 250); }
+    if(!on) aloud(false);
+    if(on){ this.ac.resume(); const ac = this.ac, from = ac.currentTime; setTimeout(() => { if(this.on && this.ac === ac && (ac.state !== 'running' || ac.currentTime === from)) doubt = true; }, 900); this.toneAt = this.ac.currentTime + (hand ? .2 : 1.5); this.dropAt = this.ac.currentTime + 4; this.beatAt = this.ac.currentTime + 1; this.callAt = this.ac.currentTime + 3; this.count = 0; this.timer = setInterval(() => this.live(), 250); }
     else this.rest = setTimeout(() => this.ac && this.ac.suspend(), 3000);
     if(this.ac) this.gain.gain.setTargetAtTime(on ? 1 : 0, this.ac.currentTime, on ? 1.4 : .5);
   }
 };
 $('sound').addEventListener('click', () => room.set(!room.on));
-// After a call or a locked screen a phone stops the sound; the next touch brings it back.
-addEventListener('pointerup', () => { if(room.on && room.ac && room.ac.state !== 'running') room.ac.resume(); });
+// Browsers allow sound only after a touch. Whoever had it on last time gets it back with the first one.
+const keepSound = on => { try{ localStorage.setItem('sound', on ? '1' : ''); }catch(e){} };
+let wanted = false; try{ wanted = !!localStorage.getItem('sound'); }catch(e){}
+$('sound').addEventListener('click', () => { wanted = false; keepSound(room.on); });
+// After a call, a locked screen or another app a phone can leave the sound stopped, or running but silent.
+let doubt = false, clock = 0;
+function wake(e){
+  if(wanted && !(e.target.closest && e.target.closest('#sound'))){ wanted = false; room.set(true); return; }
+  if(!room.on || !room.ac) return;
+  if(doubt || room.ac.state !== 'running'){
+    const old = room.ac; doubt = false; room.ac = null; room.set(true); if(old.close) old.close().catch(() => {});
+  }
+}
+for(const n of ['touchend', 'click', 'keydown']) addEventListener(n, wake, true);
 // Another tab in front, or the page left: silence.
-document.addEventListener('visibilitychange', () => { if(room.ac && room.on) document.hidden ? room.ac.suspend() : room.ac.resume(); });
+document.addEventListener('visibilitychange', () => {
+  if(!room.ac || !room.on) return;
+  if(document.hidden){ room.ac.suspend(); aloud(false); return; }  // lets go of the phone's sound, so the book in another tab can have it
+  room.ac.resume().catch(() => {}); aloud(true); const ac = room.ac; clock = ac.currentTime;
+  setTimeout(() => { if(room.ac === ac) doubt = ac.state !== 'running' || ac.currentTime === clock || hand; }, 600);
+});
 
 // The opening film: the bandana unfolds, then the film stops on the closed book and the pages take over.
 // It is left out for direct links to a page. Phones often refuse to play a film by itself, so they unfold the cloth from
