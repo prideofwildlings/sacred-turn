@@ -48,12 +48,17 @@ button:disabled{opacity:.3;cursor:default}
 #sources,#parts{display:none!important}
 #turn{gap:48px;justify-content:center}
 #turn button{color:#9b968b}
+#tools{display:flex;align-items:center;gap:14px}
+#tools a{color:#9b968b;text-decoration:none;padding:8px 10px}
+#tools a:hover{color:#fff}
+#tools a:focus-visible{outline:1px solid #d9d5cc}
+@media(max-width:700px){#tools{gap:0}#tools a{font-size:16px}header{gap:4px}}
 </style>
 </head>
 <body>
 <header>
   <p><b>Sacred Turn</b> <span>&nbsp; Jawad Alsalem, Columbia GSAPP, Fall 2026</span></p>
-  <button id="zoom" aria-pressed="false">Zoom in</button>
+  <div id="tools"><a href="waqf-document.pdf" target="_blank" rel="noopener">The waqf document<span> (studio project)</span></a><button id="zoom" aria-pressed="false">Zoom in</button></div>
 </header>
 <main id="view">
   <div id="book">
