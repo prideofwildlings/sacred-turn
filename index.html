@@ -34,8 +34,14 @@ header b{font-weight:400;color:#f2efe8}
 #book img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #left,#right{position:absolute;top:0;bottom:0;width:50%;padding:0;outline-offset:-6px}
 #left{left:0;cursor:w-resize}#right{right:0;cursor:e-resize}
-.spot{position:absolute;padding:0;border:1px solid transparent;transition:border-color .15s}
-.spot:focus-visible{border-color:#c8371f;outline:0}
+/* A booklet or tab is lifted a little off the page: the same picture, cut to its edges, with a shadow under it. */
+.spot{position:absolute;padding:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(4px 8px 9px rgba(0,0,0,.6));transform:scale(1.014);transition:transform .25s ease-out,filter .25s ease-out}
+.spot i{position:absolute;inset:0;background-repeat:no-repeat}
+.spot:hover,.spot:focus-visible{transform:translateY(-3px) scale(1.026);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)) drop-shadow(5px 13px 13px rgba(0,0,0,.55))}
+.spot:active{transform:scale(1.004)}
+.spot{animation:lift 1.3s ease-in-out .25s}
+@keyframes lift{45%{transform:translateY(-6px) scale(1.035);filter:drop-shadow(0 0 9px rgba(255,246,224,.6)) drop-shadow(7px 17px 15px rgba(0,0,0,.6))}}
+.spot:focus-visible{outline:2px solid #c8371f;outline-offset:3px}
 .zoomed{cursor:grab;touch-action:none!important}
 .zoomed #left,.zoomed #right,.zoomed .spot{display:none}
 footer{flex-direction:column;gap:2px;padding-bottom:14px}
@@ -52,11 +58,29 @@ nav button[aria-current=true]{color:#fff;text-decoration:underline;text-underlin
 button:disabled{opacity:.3;cursor:default}
 @media(min-width:701px){#sources{flex-wrap:wrap;justify-content:center;overflow:visible}}
 @media(max-width:700px){header,footer{padding-left:12px;padding-right:12px}header p span{display:none}#where{min-width:0;flex:1;font-size:17px}#turn{width:100%}}
-/* Minimal: only Back and Next are shown under the book. */
+/* Minimal: only the two arrows are shown under the book. */
 #where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);min-width:0}
 #sources,#parts{display:none!important}
-#turn{gap:48px;justify-content:center}
-#turn button{color:#9b968b}
+#turn{gap:10px;justify-content:center}
+#turn button{color:#9b968b;width:44px;height:38px;padding:0;display:grid;place-items:center;border:1px solid #55524c;border-bottom-width:3px;border-radius:7px}
+#turn button:active:not(:disabled){transform:translateY(1px)}
+#turn svg{display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#turn #finger{display:none;color:#9b968b}
+#turn .glow{animation:glow .9s ease-out}
+@keyframes glow{0%,25%{color:#fff;border-color:#f2efe8;box-shadow:0 0 16px rgba(255,246,224,.55)}}
+/* On a touch screen the keys become a finger that moves the way you swipe. */
+@media(hover:none) and (pointer:coarse){
+#turn{gap:6px}
+#turn button{border:0;width:52px;height:44px}
+#turn #finger{display:block}
+#turn .glow{animation-name:lit}
+#finger.fwd{animation:lit .9s ease-out,fwd .7s ease-out}
+#finger.bwd{animation:lit .9s ease-out,bwd .7s ease-out}
+}
+@keyframes lit{0%,25%{color:#fff;filter:drop-shadow(0 0 7px rgba(255,246,224,.85))}}
+@keyframes fwd{35%{transform:translateX(-12px) rotate(-8deg)}}
+@keyframes bwd{35%{transform:translateX(12px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.spot{transition:none;animation:none}#finger.fwd,#finger.bwd{animation:lit .9s ease-out}}
 #tab{position:fixed;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;padding:16px 14px;color:#8a857b;font-size:15px;text-decoration:none;z-index:2}
 #tab:hover{color:#fff}
 #tab:focus-visible,#waqf a:focus-visible{outline:1px solid #d9d5cc}
@@ -94,9 +118,10 @@ button:disabled{opacity:.3;cursor:default}
 </main>
 <footer>
   <div id="turn">
-    <button id="prev">Back</button>
+    <button id="prev" aria-label="Back" title="Back"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button>
+    <svg id="finger" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.5V4.7a1.6 1.6 0 0 1 3.2 0v5.8M12.2 10.6a1.5 1.5 0 0 1 3 0v.6a1.4 1.4 0 0 1 2.8 0v.7a1.3 1.3 0 0 1 2.6 0v3.6c0 3.4-2.3 5.9-5.9 5.9-2.700 0-4.300-1-5.700-3.100L5.300 14.300c-.9-1.400.9-2.800 2-1.700L9 14.300z"/></svg>
     <p id="where" aria-live="polite"></p>
-    <button id="next">Next</button>
+    <button id="next" aria-label="Next" title="Next"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
   </div>
   <nav id="sources" aria-label="Sources" hidden></nav>
   <nav id="parts" aria-label="Parts of the book"></nav>
@@ -114,7 +139,7 @@ const PAGES = [
   {id:'opening', part:'Opening', alt:'Handwritten Arabic words, among them Bahrain, Tarut, Dilmun, Ashura and al Awda, beside a charcoal rubbing'},
   {id:'awda', part:'Al Awda', alt:'Once upon a time, on a small island off the coast of al Khatt, sweet water rose out of the rock. People called it al Awda. A map of the coast and a photograph of the spring.'},
   {id:'water', part:'The water', alt:'Its water ran through the whole island. Channels carried it to the palm gardens, and one stream ran south for more than a kilometer and a half to the sea at Darin, where people walked to fill their jars. For everyone on Tarut, this was the water they drank.'},
-  {id:'tracing', part:'The water', hint:'Open the booklet', spots:[[750,295,485,660,'b1','Open the booklet']], alt:'The tracing turned over, and a small booklet with a handwritten Arabic title'},
+  {id:'tracing', part:'The water', hint:'Open the booklet', spots:[['744,301 1223,301 1228,308 1226,944 756,950 744,948','b1','Open the booklet']], alt:'The tracing turned over, and a small booklet with a handwritten Arabic title'},
   {id:'b1', part:'The water', sub:'the booklet', alt:'Booklet: a black and white photograph of a person among palm trees'},
   {id:'b2', part:'The water', sub:'the booklet', alt:'Booklet: a handwritten Arabic verse and a photograph of women at the stream'},
   {id:'b3', part:'The water', sub:'the booklet', alt:'Booklet: a handwritten Arabic verse and a photograph of people bathing at the spring'},
@@ -125,12 +150,12 @@ const PAGES = [
   {id:'back', part:'Al-Khadim', alt:'Around it, people stayed: Ubaid pottery at the bottom of the hill, Dilmun above. Nearby, a road struck al-Khadim, a stone man with folded hands, local stone carved like Sumer. The statue from the back.'},
   {id:'front', part:'Al-Khadim', alt:'The statue of al-Khadim from the front'},
   {id:'tabs', part:'Ashtarut, Tarut', hint:'Open a tab', spots:[
-    [735,298,565,140,'s02','Assumed'],[735,460,565,152,'s02','Existing'],[735,632,565,152,'s09','Speculation'],[735,806,565,155,'s09','Not located']],
+    ['736,300 1296,309 1294,449 734,437','s02','Assumed'],['732,468 1296,468 1298,617 732,609','s02','Existing'],['732,640 1299,638 1302,787 734,787','s09','Speculation'],['734,813 1310,826 1310,967 734,954','s09','Not located']],
     alt:'The first people believed the water was holy. Under the hill they may have left a temple, perhaps to a goddess of love and water. Some say the island still carries her name: Ashtarut, Tarut. The gods changed; the water stayed. Four tabs: assumed, existing, speculation, not located.'},
   ...['s02','s01','s04','s03','s06','s05','s08','s07','s09','s11','s10','s12','s13','s14'].map(id=>({id, strip:true, part:'Ashtarut, Tarut', sub:'the sources', alt:'The tabs open, showing the source texts'})),
   {id:'karbala', part:'Karbala', alt:'A monk of Darin told a man of Abd al-Qays that a prophet would rise in Mecca. The man rode to Medina, and his people became Muslims, without war. Later they were known for their loyalty to Ali. A painting of Karbala.'},
   {id:'gath2', part:'Karbala', alt:'Two photographs of a mourning gathering, men with raised arms'},
-  {id:'food', part:'Practices', hint:'Open the booklet', spots:[[765,235,485,635,'p1','Open the booklet']], alt:'People sharing food, and a black booklet with a handwritten Arabic title'},
+  {id:'food', part:'Practices', hint:'Open the booklet', spots:[['776,238 1249,239 1251,860 775,859','p1','Open the booklet']], alt:'People sharing food, and a black booklet with a handwritten Arabic title'},
   {id:'p1', part:'Practices', sub:'the booklet', alt:'Booklet: a painting with a white horse and a figure in a circle of light'},
   {id:'p2', part:'Practices', sub:'the booklet', alt:'Booklet: silhouettes of people walking with flags'},
   {id:'p3', part:'Practices', sub:'the booklet', alt:'Booklet: a march with flags, and the family tree of the Imams'},
@@ -168,10 +193,14 @@ function show(n, focus){
   $('where').textContent = p.end ? 'The end' : p.part;
   if(note){ const e = document.createElement('i'); e.textContent = ', ' + note.charAt(0).toLowerCase() + note.slice(1); $('where').append(e); }
   $('prev').disabled = i === 0; $('next').disabled = i === PAGES.length - 1;
-  $('spots').replaceChildren(...(p.spots || []).map(([x,y,w,h,to,label]) => {
+  $('spots').replaceChildren(...(p.spots || []).map(([edge,to,label]) => {
+    const pts = edge.split(' ').map(q => q.split(',').map(Number)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
     const b = document.createElement('button'); b.className = 'spot'; b.title = label; b.setAttribute('aria-label', label);
     b.style.cssText = `left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
-    b.addEventListener('click', () => show(at(to))); return b;
+    const piece = document.createElement('i');
+    piece.style.cssText = `background-image:url(${src(p)});background-size:${W/w*100}% ${H/h*100}%;background-position:${x/(W-w)*100}% ${y/(H-h)*100}%;clip-path:polygon(${pts.map(q => (q[0]-x)/w*100 + '% ' + (q[1]-y)/h*100 + '%').join()})`;
+    b.append(piece); b.addEventListener('click', () => show(at(to))); return b;
   }));
   $('sources').hidden = !(p.strip || p.id === 'tabs');
   for(const b of $('parts').children){ const on = b.textContent === p.part && !p.end; b.setAttribute('aria-current', on); if(on) center(b); }
@@ -179,7 +208,7 @@ function show(n, focus){
   // The closed book keeps the plain address, so a copied link still opens with the film.
   history.replaceState(null, '', p.id === 'cover' ? location.href.split('#')[0] : '#' + p.id);
   layout(); setZoom(focus ? ROWS[focus[0]] : null);
-  load(PAGES[step(1)]); load(PAGES[step(-1)]); (p.spots || []).forEach(s => load(PAGES[at(s[4])]));
+  load(PAGES[step(1)]); load(PAGES[step(-1)]); (p.spots || []).forEach(s => load(PAGES[at(s[1])]));
   if(p.strip){ load(PAGES[i+1]); load(PAGES[i-1]); }
 }
 function center(b){ const n = b.parentNode; n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; }
@@ -208,7 +237,12 @@ function keep(){
   z.x = c(z.x, w, v.clientWidth); z.y = c(z.y, h, v.clientHeight);
 }
 const zoomIn = (x, y) => setZoom([x - W/4, y - H/4, W/2, H/2]);
-const go = d => show(step(d));
+// The arrow, or the finger on a touch screen, glows when the page turns.
+function glow(e, ...names){ e.classList.remove('glow', 'fwd', 'bwd'); e.getBoundingClientRect(); e.classList.add(...names); }
+function go(d){
+  const n = step(d); if(!PAGES[n]) return;
+  show(n); $(d > 0 ? 'prev' : 'next').classList.remove('glow'); glow($(d > 0 ? 'next' : 'prev'), 'glow'); glow($('finger'), d > 0 ? 'fwd' : 'bwd');
+}
 
 $('left').addEventListener('click', () => go(-1)); $('right').addEventListener('click', () => go(1));
 $('prev').addEventListener('click', () => go(-1)); $('next').addEventListener('click', () => go(1));
