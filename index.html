@@ -42,6 +42,13 @@ header b{font-weight:400;color:#f2efe8}
 .spot.still{animation:none}
 .spot.flat{animation:none;transform:none;filter:none}
 .spot.closer{cursor:zoom-in}
+/* The small arrows on an open card. --u is one picture pixel; the tap area stays finger-sized on a phone. */
+.flip{position:absolute;transform:translate(-100%,-100%);width:max(36px,calc(var(--u)*62));height:max(36px,calc(var(--u)*44));padding:0 0 calc(var(--u)*7);display:flex;align-items:flex-end;justify-content:center;color:#6b665d}
+.flip svg{display:block;width:max(13px,calc(var(--u)*34));height:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.flip:hover:not(:disabled){color:#000}
+.flip:focus-visible{outline:2px solid #c8371f;outline-offset:-3px}
+.flip.glow{animation:ink .9s ease-out}
+@keyframes ink{0%,25%{color:#000;filter:drop-shadow(0 0 4px rgba(214,150,40,.95))}}
 @keyframes lift{45%{transform:translateY(-6px) scale(1.035);filter:drop-shadow(0 0 9px rgba(255,246,224,.6)) drop-shadow(7px 17px 15px rgba(0,0,0,.6))}}
 .spot:focus-visible{outline:2px solid #c8371f;outline-offset:3px}
 .zoomed{cursor:grab;touch-action:none!important}
@@ -131,12 +138,12 @@ button:disabled{opacity:.3;cursor:default}
 </aside>
 <script>
 // The four tabs. Each one opens on its own: its flap folds to the left and its cards lie on the right.
-// edge: the closed tab, flap: the open flap, face: the card, all in picture pixels.
+// edge: the closed tab, flap: the open flap, face: the card, corner: its bottom right, all in picture pixels.
 const TABS = {
-  A:{name:'Assumed', first:'a1', edge:'736,300 1296,309 1294,449 734,437', flap:'167,308 728,300 728,440 169,444', face:'738,302 1288,302 1289,436 737,436'},
-  E:{name:'Existing', first:'e1', edge:'732,468 1296,468 1298,617 732,609', flap:'164,508 727,476 727,615 173,641', face:'744,478 1296,470 1298,597 746,609'},
-  S:{name:'Speculation', first:'s', edge:'732,640 1299,638 1302,787 734,787', flap:'213,648 735,643 735,792 213,794', face:'738,634 1290,624 1290,749 739,766'},
-  N:{name:'Not located', first:'n', edge:'734,813 1310,826 1310,967 734,954', flap:'195,802 745,816 748,957 191,941', face:'755,824 1306,808 1308,940 757,948'}
+  A:{corner:[1284,436], name:'Assumed', first:'a1', edge:'736,300 1296,309 1294,449 734,437', flap:'167,308 728,300 728,440 169,444', face:'738,302 1288,302 1289,436 737,436'},
+  E:{corner:[1291,599], name:'Existing', first:'e1', edge:'732,468 1296,468 1298,617 732,609', flap:'164,508 727,476 727,615 173,641', face:'744,478 1296,470 1298,597 746,609'},
+  S:{corner:[1286,748], name:'Speculation', first:'s', edge:'732,640 1299,638 1302,787 734,787', flap:'213,648 735,643 735,792 213,794', face:'738,634 1290,624 1290,749 739,766'},
+  N:{corner:[1302,942], name:'Not located', first:'n', edge:'734,813 1310,826 1310,967 734,954', flap:'195,802 745,816 748,957 191,941', face:'755,824 1306,808 1308,940 757,948'}
 };
 // The cards under each tab, in order: the text, then where it comes from.
 const CARDS = [
@@ -210,6 +217,7 @@ function show(n){
     const {flap, face} = TABS[p.tab];
     for(const [k, t] of Object.entries(TABS)) if(k !== p.tab) $('spots').append(spot(p, t.edge, t.name, () => show(at(t.first)), 'still'));
     $('spots').append(spot(p, flap, 'Close the tab', () => show(at('tabs')), 'flat'), spot(p, face, 'Read closer', closer, 'flat closer'));
+    if(PAGES.filter(q => q.tab === p.tab).length > 1) $('spots').append(flip(p, -1), flip(p, 1));
   }
   for(const b of $('parts').children){ const on = b.textContent === p.part && !p.end; b.setAttribute('aria-current', on); if(on) center(b); }
   // The closed book keeps the plain address, so a copied link still opens with the film.
@@ -231,6 +239,16 @@ function spot(p, edge, label, act, kind){
   }
   return b;
 }
+// A small arrow on the open card, for the cards of that tab only.
+function flip(p, d){
+  const [x, y] = TABS[p.tab].corner, b = document.createElement('button'), to = PAGES[i + d];
+  b.className = 'flip ' + (d > 0 ? 'on' : 'back'); b.disabled = !to || to.tab !== p.tab;
+  b.title = d > 0 ? 'Next card' : 'Previous card'; b.setAttribute('aria-label', b.title);
+  b.style.cssText = `left:${d > 0 ? x/W*100 + '%' : `calc(${x/W*100}% - max(36px, var(--u)*62))`};top:${y/H*100}%`;
+  b.innerHTML = `<svg viewBox="0 0 34 12" aria-hidden="true"><path d="${d > 0 ? 'M1 6h32M27 1l6 5-6 5' : 'M33 6H1M7 1L1 6l6 5'}"/></svg>`;
+  b.addEventListener('click', () => { go(d); const same = document.querySelector('.flip.' + (d > 0 ? 'on' : 'back')); if(same) same.focus({preventScroll:true}); });
+  return b;
+}
 // Come closer to the open card, or to the middle of the page.
 function closer(){
   const t = TABS[PAGES[i].tab]; if(!t) return zoomIn(W/2, 330);
@@ -241,7 +259,7 @@ function center(b){ const n = b.parentNode; n.scrollLeft = b.offsetLeft - n.offs
 function layout(){
   const v = $('view'), s = Math.min(v.clientWidth / W, v.clientHeight / H);
   fit = {s, x:(v.clientWidth - W*s)/2, y:(v.clientHeight - H*s)/2};
-  $('book').style.width = W*s + 'px'; $('book').style.height = H*s + 'px';
+  $('book').style.width = W*s + 'px'; $('book').style.height = H*s + 'px'; $('book').style.setProperty('--u', s + 'px');
   place();
 }
 function place(){
@@ -268,6 +286,7 @@ function glow(e, ...names){ e.classList.remove('glow', 'fwd', 'bwd'); e.getBound
 function go(d){
   const n = step(d); if(!PAGES[n]) return;
   show(n); $(d > 0 ? 'prev' : 'next').classList.remove('glow'); glow($(d > 0 ? 'next' : 'prev'), 'glow'); glow($('finger'), d > 0 ? 'fwd' : 'bwd');
+  const f = document.querySelector('.flip.' + (d > 0 ? 'on' : 'back')); if(f) glow(f, 'glow');
 }
 
 $('left').addEventListener('click', () => go(-1)); $('right').addEventListener('click', () => go(1));
@@ -293,7 +312,7 @@ addEventListener('keydown', e => {
 });
 // Zoomed: drag to move, click to go back. Not zoomed: swipe to turn.
 let d = null;
-$('view').addEventListener('pointerdown', e => { d = {x:e.clientX, y:e.clientY, zx:z && z.x, zy:z && z.y, moved:false}; if(z) $('view').setPointerCapture(e.pointerId); });
+$('view').addEventListener('pointerdown', e => { if(z && e.target.closest('.flip')) return; d = {x:e.clientX, y:e.clientY, zx:z && z.x, zy:z && z.y, moved:false}; if(z) $('view').setPointerCapture(e.pointerId); });
 $('view').addEventListener('pointermove', e => {
   if(!d || !z || d.zx === null) return;
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
