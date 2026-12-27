@@ -48,14 +48,14 @@ button:disabled{opacity:.3;cursor:default}
 #sources,#parts{display:none!important}
 #turn{gap:48px;justify-content:center}
 #turn button{color:#9b968b}
-#tab{position:fixed;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;padding:18px 9px;background:#000;border:1px solid #55524c;border-right:0;color:#b8b3a8;font-size:16px;text-decoration:none;z-index:2}
+#tab{position:fixed;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;padding:16px 14px;color:#8a857b;font-size:15px;text-decoration:none;z-index:2}
 #tab:hover{color:#fff}
 #tab:focus-visible,#waqf a:focus-visible{outline:1px solid #d9d5cc}
 #waqf{position:fixed;top:0;right:0;bottom:0;width:min(720px,52vw);background:#fff;overflow-y:auto;z-index:3}
 #waqf[hidden]{display:none}
-#waqf div{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#000;color:#b8b3a8;border-left:1px solid #55524c}
+#waqf div{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#000;color:#9b968b;font-size:16px;border-left:1px solid #55524c}
 #waqf img{display:block;width:100%}
-@media(max-width:700px){#tab{font-size:14px;padding:12px 4px}#waqf{width:100%}}
+@media(max-width:700px){#tab{top:auto;bottom:16px;transform:none;writing-mode:horizontal-tb;padding:10px 12px}#waqf{width:100%}}
 </style>
 </head>
 <body>
@@ -80,10 +80,10 @@ button:disabled{opacity:.3;cursor:default}
   <nav id="sources" aria-label="Sources" hidden></nav>
   <nav id="parts" aria-label="Parts of the book"></nav>
 </footer>
-<a id="tab" href="waqf-document.pdf" target="_blank" rel="noopener" aria-controls="waqf">The waqf document (studio project)</a>
-<aside id="waqf" aria-label="The waqf document (studio project)" hidden>
-  <div><span>The waqf document (studio project)</span><button id="shut">Close</button></div>
-  <a href="waqf-document.pdf" target="_blank" rel="noopener" title="Open the PDF"><img data-src="images/waqf-1.png" alt="Waqf: Tarut Castle, page 1. Click to open the PDF."><img data-src="images/waqf-2.png" alt="Page 2"><img data-src="images/waqf-3.png" alt="Page 3"></a>
+<a id="tab" href="waqfiyya.pdf" target="_blank" rel="noopener" aria-controls="waqf">Waqfiyya</a>
+<aside id="waqf" aria-label="Waqfiyya, studio project" hidden>
+  <div><span>Studio project</span><button id="shut">Close</button></div>
+  <a href="waqfiyya.pdf" target="_blank" rel="noopener" title="Open the PDF"><img data-src="images/waqfiyya-1.png" alt="Waqfiyya of Tarut Castle, page 1"></a>
 </aside>
 <script>
 // The book in order. Pages marked "strip" are only reached through the four tabs.
