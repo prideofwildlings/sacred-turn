@@ -48,17 +48,20 @@ button:disabled{opacity:.3;cursor:default}
 #sources,#parts{display:none!important}
 #turn{gap:48px;justify-content:center}
 #turn button{color:#9b968b}
-#tools{display:flex;align-items:center;gap:14px}
-#tools a{color:#9b968b;text-decoration:none;padding:8px 10px}
-#tools a:hover{color:#fff}
-#tools a:focus-visible{outline:1px solid #d9d5cc}
-@media(max-width:700px){#tools{gap:0}#tools a{font-size:16px}header{gap:4px}}
+#tab{position:fixed;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;padding:18px 9px;background:#000;border:1px solid #55524c;border-right:0;color:#b8b3a8;font-size:16px;text-decoration:none;z-index:2}
+#tab:hover{color:#fff}
+#tab:focus-visible,#waqf a:focus-visible{outline:1px solid #d9d5cc}
+#waqf{position:fixed;top:0;right:0;bottom:0;width:min(720px,52vw);background:#fff;overflow-y:auto;z-index:3}
+#waqf[hidden]{display:none}
+#waqf div{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#000;color:#b8b3a8;border-left:1px solid #55524c}
+#waqf img{display:block;width:100%}
+@media(max-width:700px){#tab{font-size:14px;padding:12px 4px}#waqf{width:100%}}
 </style>
 </head>
 <body>
 <header>
   <p><b>Sacred Turn</b> <span>&nbsp; Jawad Alsalem, Columbia GSAPP, Fall 2026</span></p>
-  <div id="tools"><a href="waqf-document.pdf" target="_blank" rel="noopener">The waqf document<span> (studio project)</span></a><button id="zoom" aria-pressed="false">Zoom in</button></div>
+  <button id="zoom" aria-pressed="false">Zoom in</button>
 </header>
 <main id="view">
   <div id="book">
@@ -77,6 +80,11 @@ button:disabled{opacity:.3;cursor:default}
   <nav id="sources" aria-label="Sources" hidden></nav>
   <nav id="parts" aria-label="Parts of the book"></nav>
 </footer>
+<a id="tab" href="waqf-document.pdf" target="_blank" rel="noopener" aria-controls="waqf">The waqf document (studio project)</a>
+<aside id="waqf" aria-label="The waqf document (studio project)" hidden>
+  <div><span>The waqf document (studio project)</span><button id="shut">Close</button></div>
+  <a href="waqf-document.pdf" target="_blank" rel="noopener" title="Open the PDF"><img data-src="images/waqf-1.png" alt="Waqf: Tarut Castle, page 1. Click to open the PDF."><img data-src="images/waqf-2.png" alt="Page 2"><img data-src="images/waqf-3.png" alt="Page 3"></a>
+</aside>
 <script>
 // The book in order. Pages marked "strip" are only reached through the four tabs.
 const PAGES = [
@@ -183,7 +191,15 @@ const go = d => show(step(d));
 $('left').addEventListener('click', () => go(-1)); $('right').addEventListener('click', () => go(1));
 $('prev').addEventListener('click', () => go(-1)); $('next').addEventListener('click', () => go(1));
 $('zoom').addEventListener('click', () => z ? setZoom(null) : zoomIn(W/2, 330));
+// The waqf document slides over the page, outside the book.
+function waqf(open){
+  $('waqf').hidden = !open;
+  if(open){ for(const m of document.querySelectorAll('#waqf img')) m.src = m.dataset.src; $('shut').focus(); } else $('tab').focus();
+}
+$('tab').addEventListener('click', e => { if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); waqf(true); });
+$('shut').addEventListener('click', () => waqf(false));
 addEventListener('keydown', e => {
+  if(!$('waqf').hidden){ if(e.key === 'Escape') waqf(false); return; }
   if(e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
   else if(e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
   else if(e.key === 'Home') show(0);
