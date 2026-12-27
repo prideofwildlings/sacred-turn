@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sacred Turn</title>
+<title>Sacred Turn(s)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Sacred Turn, a book by Jawad Alsalem. Turn the pages, open the tabs and the booklets.">
+<meta name="description" content="Sacred Turn(s), a book by Jawad Alsalem. Turn the pages, open the tabs and the booklets.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://prideofwildlings.github.io/sacred-turn/">
-<meta property="og:title" content="Sacred Turn">
+<meta property="og:title" content="Sacred Turn(s)">
 <meta property="og:description" content="A research book on Tarut Island, by Jawad Alsalem. Columbia GSAPP, Fall 2026.">
 <meta property="og:image" content="https://prideofwildlings.github.io/sacred-turn/images/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -32,25 +32,27 @@ header b{font-weight:400;color:#f2efe8}
 #view{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
 #book{position:absolute;transform-origin:0 0;user-select:none;-webkit-user-select:none}
 #book img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#book #move{position:absolute;inset:0}
+#book #move[hidden]{display:none}
 #left,#right{position:absolute;top:0;bottom:0;width:50%;padding:0;outline-offset:-6px}
 #left{left:0;cursor:w-resize}#right{right:0;cursor:e-resize}
 /* A booklet or tab is lifted a little off the page: the same picture, cut to its edges, with a shadow under it. */
-.spot{animation:lift 1.3s ease-in-out .25s;position:absolute;padding:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(4px 8px 9px rgba(0,0,0,.6));transform:scale(1.014);transition:transform .25s ease-out,filter .25s ease-out}
+.spot{animation:lift 1.3s ease-in-out .25s;position:absolute;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(4px 8px 9px rgba(0,0,0,.6));transform:scale(1.014);transition:transform .25s ease-out,filter .25s ease-out}
 .spot i{position:absolute;inset:0;background-repeat:no-repeat}
-.spot:hover,.spot:focus-visible{transform:translateY(-3px) scale(1.026);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)) drop-shadow(5px 13px 13px rgba(0,0,0,.55))}
-.spot:active{transform:scale(1.004)}
-.spot.still{animation:none}
-.spot.flat{animation:none;transform:none;filter:none}
-.spot.closer{cursor:zoom-in}
 @keyframes lift{45%{transform:translateY(-6px) scale(1.035);filter:drop-shadow(0 0 9px rgba(255,246,224,.6)) drop-shadow(7px 17px 15px rgba(0,0,0,.6))}}
-.spot:focus-visible{outline:2px solid #c8371f;outline-offset:3px}
+/* While a booklet or tab is open, the big book steps back. */
+#aside{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s}
+#aside path{fill:#08070c}
+.inside #aside{opacity:.56}
+.inside.lit #aside{opacity:.34}
+.near #aside{display:none}
 .zoomed{cursor:grab;touch-action:none!important}
 .zoomed #left,.zoomed #right,.zoomed .spot{display:none}
 footer{flex-direction:column;gap:2px;padding-bottom:14px}
 #turn{display:flex;align-items:center;gap:10px}
 #where{min-width:300px;text-align:center;color:#f2efe8;margin:0}
 #where i{color:#9b968b}
-nav{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#parts{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{color:#9b968b;font-size:17px}
 nav button:hover,#turn button:hover,header button:hover{color:#fff}
@@ -60,17 +62,26 @@ button:disabled{opacity:.3;cursor:default}
 /* Minimal: only the two arrows are shown under the book. */
 #where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);min-width:0}
 #parts{display:none!important}
-#turn{gap:10px;justify-content:center}
+#turn{gap:10px;justify-content:center;position:relative;width:auto}
 #turn button{color:#9b968b;width:44px;height:38px;padding:0;display:grid;place-items:center;border:1px solid #55524c;border-bottom-width:3px;border-radius:7px}
 #turn button:active:not(:disabled){transform:translateY(1px)}
 #turn svg{display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #turn #finger{display:none;color:#9b968b}
 #turn .glow{animation:glow .9s ease-out}
 @keyframes glow{0%,25%{color:#fff;border-color:#f2efe8;box-shadow:0 0 16px rgba(255,246,224,.55)}}
+/* Round buttons, like the lantern. Pressed, they give a little. */
+#turn button{width:46px;height:46px;border-width:1px;border-radius:50%;background:rgba(255,246,224,.05);transition:transform .16s cubic-bezier(.3,1.6,.5,1),color .2s,border-color .2s}
+#turn svg{stroke-width:2.2}
+#turn button:active:not(:disabled){transform:scale(.88)}
+@media(hover:hover){#turn button:hover:not(:disabled){transform:scale(1.08);border-color:#9b968b}#turn button:active:not(:disabled){transform:scale(.88)}}
+#turn{min-height:46px}
+.beside #prev,.beside #next{position:fixed;top:var(--y);margin-top:-22px;left:var(--l);z-index:1}
+.beside #next{left:var(--r)}
+.beside #turn #finger{display:none}
 /* On a touch screen the keys become a finger that moves the way you swipe. */
 @media(hover:none) and (pointer:coarse){
 #turn{gap:6px}
-#turn button{border:0;width:52px;height:44px}
+
 #turn #finger{display:block}
 #turn .glow{animation-name:lit}
 #finger.fwd{animation:lit .9s ease-out,fwd .7s ease-out}
@@ -80,14 +91,110 @@ button:disabled{opacity:.3;cursor:default}
 @keyframes fwd{35%{transform:translateX(-12px) rotate(-8deg)}}
 @keyframes bwd{35%{transform:translateX(12px) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.spot{transition:none;animation:none}#finger.fwd,#finger.bwd{animation:lit .9s ease-out}}
-#tab{position:fixed;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;padding:16px 14px;color:#8a857b;font-size:15px;text-decoration:none;z-index:2}
-#tab:hover{color:#fff}
-#tab:focus-visible,#waqf a:focus-visible{outline:1px solid #d9d5cc}
-#waqf{position:fixed;top:0;right:0;bottom:0;width:min(720px,52vw);background:#fff;overflow-y:auto;z-index:3}
-#waqf[hidden]{display:none}
-#waqf div{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#000;color:#9b968b;font-size:16px;border-left:1px solid #55524c}
-#waqf img{display:block;width:100%}
-@media(max-width:700px){#tab{top:auto;bottom:16px;transform:none;writing-mode:horizontal-tb;padding:10px 12px}#waqf{width:100%}}
+#side{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#side a{writing-mode:vertical-rl;padding:16px 14px;color:#8a857b;font-size:15px;text-decoration:none}
+#words{position:fixed;left:12px;bottom:8px;z-index:2;display:flex}
+#words button{padding:10px 12px;font-size:15px;color:#8a857b}
+#side a:hover,#words button:hover{color:#fff}
+#side a:focus-visible{outline:1px solid #d9d5cc}
+/* The two sheets are one piece of warm smoked glass, floating like the panels on Dreamtales. */
+.sheet{position:fixed;top:12px;right:12px;bottom:12px;width:min(720px,52vw);z-index:3;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;color:#f2efe8;
+background:linear-gradient(180deg,rgba(255,236,200,.1),rgba(255,236,200,.03)),rgba(20,16,12,.74);border:1px solid rgba(255,236,200,.3);
+-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 1px 1px 0 rgba(255,246,224,.28),0 12px 34px rgba(0,0,0,.5);animation:come .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes come{from{transform:translateX(calc(100% + 20px))}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+header:has(~#design:not([hidden]),~#waqf:not([hidden])) #tools{visibility:hidden}
+.sheet>div{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 14px 12px 24px;color:#b5ad9d;font-size:16px}
+.sheet>:last-child{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,236,200,.3) transparent}
+#about{width:min(420px,46vw)}
+#about .name{display:flex;align-items:center;gap:14px}
+/* The book still wrapped in its cloth, cut from the first picture of the film. */
+#about .name i{width:42px;height:55px;flex:none;background:url(images/opening-first.jpg) -45.700px -37.200px/126px;clip-path:polygon(5% 1%,99% 4.500%,93% 98.500%,1% 99%);filter:brightness(1.25)}
+#about .name{filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+.sheet small{display:block;font-size:13px;letter-spacing:.16em;line-height:1.2;text-transform:uppercase;color:#b5ad9d}
+.sheet b{display:block;font-weight:400;font-size:27px;line-height:1.15;color:#fff}
+/* The plan and the Waqfiyya lie in the same frame. Click, pinch or press the magnifier to come closer, then drag. */
+#design{top:0;bottom:0;margin:auto 0;height:fit-content;width:min(720px,52vw,100dvh - 78px)}
+.paper{position:relative;background:#f1e8d6;cursor:zoom-in;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.paper img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#design .paper{aspect-ratio:1}
+/* Each is laid on its own old paper: a drawing sheet for the plan, a folded deed for the Waqfiyya. It only darkens the white, so the lines and letters stay as they were drawn. */
+.old{position:relative;width:calc(100%*var(--k,1))}
+.old::after{content:"";position:absolute;inset:0;background:url(images/old-paper.jpg) center/cover;mix-blend-mode:multiply;box-shadow:inset 0 0 70px rgba(120,82,38,.2),inset 0 0 14px rgba(96,62,28,.16)}
+#waqf .old::after{background:url(images/old-deed.jpg) center/100% 100%;box-shadow:none}
+#waqf .paper{background:#eee9dc}
+#waqf{height:fit-content;max-height:calc(100dvh - 24px);margin:auto 0}
+.sheet .paper{scrollbar-width:none}
+.paper.closer{cursor:grab}.paper.held{cursor:grabbing}
+.pair{display:flex;gap:8px}
+/* Contact is its own small card, bottom right, as on Dreamtales. */
+#contact{width:min(300px,calc(100vw - 24px));top:auto;right:auto;left:12px}
+#contact p{margin:0;padding:0 24px 22px;font-size:19px;line-height:1.5}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.98)}}
+#contact{animation-name:rise}
+.sheet article{padding:4px 24px 22px;font-size:17px;line-height:1.45;color:#e2dccf}
+.sheet article p{margin:0 0 9px}
+.sheet .lead{font-size:18.5px;line-height:1.42;color:#fff;margin:2px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,rgba(255,226,170,.15),rgba(255,226,170,.05));border:1px solid rgba(255,226,170,.42);box-shadow:0 0 22px rgba(255,226,170,.13)}
+.sheet h2{font-weight:400;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#b5ad9d;margin:18px 0 6px;padding-top:13px;border-top:1px solid rgba(255,236,200,.18)}
+.sheet a{color:#fff;text-underline-offset:3px}
+.sheet a:focus-visible{outline:1px solid #d9d5cc;outline-offset:3px}
+.sheet[hidden]{display:none}
+@media(max-width:700px){#side{top:auto;bottom:8px;transform:none;gap:0}#side a{writing-mode:horizontal-tb;padding:9px 12px}#words{left:0;flex-direction:column;align-items:flex-start}#words button{padding:9px 12px;line-height:1.3}.sheet,#about{width:auto;left:12px}.sheet article{padding-left:20px;padding-right:20px}}
+/* A soft warm light over the book. Outside it the page is dimmer but still readable. */
+#light{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.1s;--dim:.58;
+background:radial-gradient(circle var(--r) at var(--x) var(--y),rgba(255,205,130,.13) 0,rgba(255,196,120,.08) 38%,rgba(60,38,18,.16) 62%,rgba(6,5,12,calc(var(--dim)*.8)) 84%,rgba(6,5,12,var(--dim)) 100%)}
+#light.on{opacity:1}
+#tools{display:flex;align-items:center;gap:8px}
+#lamp,#zoom{width:38px;height:38px;padding:0;display:grid;place-items:center;border:1px solid #55524c;border-radius:50%;color:#8a857b;transition:color .6s,border-color .6s,box-shadow .6s}
+#lamp svg,#zoom svg{display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#zoom[aria-pressed=true] .plus,.look[aria-pressed=true] .plus{display:none}
+#lamp .flame{stroke:#ffd98a;stroke-width:2;opacity:0;transition:opacity .2s}
+#lamp[aria-pressed=true]{color:#fff3d6;border-color:#8f8672;box-shadow:0 0 16px rgba(255,226,170,.4)}
+#lamp[aria-pressed=true] .flame{opacity:1}
+@media(hover:hover){#lamp:hover,#sound:hover,#zoom:hover{color:#fff;border-color:#9b968b}}
+.near #lamp{visibility:hidden}
+@media(hover:none){#light{--dim:.5}}
+/* All round buttons are one family. */
+#lamp,#sound,#zoom,.shut,.look,#turn button{display:grid;place-items:center;padding:0;width:44px;height:44px;border:1px solid #55524c;border-radius:50%;background:rgba(255,246,224,.05);color:#9b968b;transition:transform .16s cubic-bezier(.3,1.6,.5,1),color .4s,border-color .4s,box-shadow .4s}
+#lamp svg,#sound svg,#zoom svg,.shut svg,.look svg,#turn button svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;stroke-width:2.3}
+#lamp svg{width:27px;height:27px;fill:currentColor;stroke:none;overflow:visible}
+#turn #finger{stroke-width:1.45}
+@media(min-width:701px){#side a{padding-right:24px}}
+#lamp[aria-pressed=true],#sound[aria-pressed=true]{color:#fff3d6;border-color:#8f8672;box-shadow:0 0 16px rgba(255,226,170,.4)}
+#sound .solid{fill:currentColor;stroke:none}
+#sound .waves{stroke:#ffd98a;stroke-width:2;opacity:0;transition:opacity .2s}
+#sound[aria-pressed=true] .waves{opacity:1}
+@media(hover:hover){#lamp:hover,#sound:hover,#zoom:hover,.shut:hover,.look:hover,#turn button:hover:not(:disabled){color:#fff;border-color:#9b968b;transform:scale(1.08)}}
+#lamp:active,#sound:active,#zoom:active,.shut:active,.look:active,#turn button:active:not(:disabled){transform:scale(.9)}
+#lamp:focus-visible,#sound:focus-visible,#zoom:focus-visible,#turn button:focus-visible{outline:1px solid #d9d5cc;outline-offset:3px}
+#tools{gap:10px}
+@media(prefers-reduced-motion:reduce){#lamp,#zoom,#turn button{transition:none}}
+/* Close up, the arrows lie over the bright page, so they turn dark. */
+.near #prev,.near #next{background:rgba(12,10,8,.78);color:#f2efe8}
+@media(min-width:701px){.near #side,.near #words{visibility:hidden}}
+/* Quiet proportions, close to those of Dreamtales: small words, small round buttons, narrow panels. */
+header{padding-top:12px;padding-bottom:8px;font-size:16px}
+#lamp,#sound,#zoom,.shut,.look,#turn button{width:38px;height:38px}
+#lamp svg,#sound svg,#zoom svg,#turn button svg{width:20px;height:20px}#lamp svg{width:23px;height:23px}
+#tools{gap:8px}#turn{min-height:38px}
+.beside #prev,.beside #next{margin-top:-19px}
+.sheet .shut,.look{width:30px;height:30px}.shut svg,.look svg{width:16px;height:16px}
+#side a,#words button{font-size:14px}
+.sheet{border-radius:18px;border-color:rgba(255,236,200,.2);box-shadow:inset 1px 1px 0 rgba(255,246,224,.16),0 10px 28px rgba(0,0,0,.45)}
+.sheet>div{padding:12px 12px 10px 20px;font-size:14px}
+.sheet small{font-size:10.5px}.sheet b{font-size:20px}
+.sheet article{padding:2px 20px 18px;font-size:15px;line-height:1.5}
+.sheet .lead{font-size:16px;line-height:1.48;padding:12px 14px;border-radius:13px;border-color:rgba(255,226,170,.28);box-shadow:none}
+.sheet h2{font-size:10.5px;margin:15px 0 5px;padding-top:12px}
+#about .name{gap:11px}
+#about .name i{width:30px;height:39.300px;background-position:-32.600px -26.600px;background-size:90px}
+/* They rise from the words they belong to, which stay in sight and close them again. */
+#about,#contact{left:12px;right:auto;bottom:52px;animation-name:rise}
+#about{top:auto;width:min(350px,46vw);max-height:calc(100dvh - 116px)}
+#contact{width:230px}#contact b{font-size:17px}#contact p{font-size:15px;padding:0 20px 16px}
+#words [aria-expanded=true]{color:#fff}
+@media(max-width:700px){#about,#contact{bottom:92px}#design{width:min(100vw - 24px,100dvh - 78px)}#about{width:auto;right:12px;max-height:calc(100dvh - 156px)}.sheet article{padding-left:18px;padding-right:18px}}
+@media(hover:none){.shut,.look,#tools button,#turn button{position:relative}.beside #prev,.beside #next{position:fixed}.shut::after,#tools button::after,#turn button::after{content:"";position:absolute;inset:-4px;border-radius:50%}.shut::after,.look::after{content:"";position:absolute;inset:-4px -4px;border-radius:50%}}
 /* The opening film. It covers the page, then lands exactly on the closed book. */
 #film{position:fixed;inset:0;background:#000;overflow:hidden;z-index:4;transition:opacity .5s}
 #film[hidden]{display:none}
@@ -104,39 +211,76 @@ button:disabled{opacity:.3;cursor:default}
   <button id="skip">Skip</button>
 </div>
 <header>
-  <p><b>Sacred Turn</b> <span>&nbsp; Jawad Alsalem, Columbia GSAPP, Fall 2026</span></p>
-  <button id="zoom" aria-pressed="false">Zoom in</button>
+  <p><b>Sacred Turn(s)</b> <span>&nbsp; Jawad Alsalem, Columbia GSAPP, Fall 2026</span></p>
+  <div id="tools">
+    <button id="sound" aria-label="Sound" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M3.6 9.4a1.2 1.2 0 0 1 1.2-1.2h2.700l3.9-3.5a1 1 0 0 1 1.700.8v13a1 1 0 0 1-1.700.8L7.5 15.8H4.8a1.2 1.2 0 0 1-1.2-1.2z"/><path class="waves" d="M16.4 9.2a4.2 4.2 0 0 1 0 5.6M19.3 6.6a8 8 0 0 1 0 10.8"/></svg></button>
+    <button id="lamp" aria-label="Light" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12.7 11.3) scale(.94) rotate(-135) translate(-12 -12.2)"><path d="M6.4 6.2a1.2 1.2 0 0 1 1.2-1.2h8.8a1.2 1.2 0 0 1 1.2 1.2v1.6c0 1.9-2.3 2.3-2.3 4.2H8.7c0-1.9-2.3-2.3-2.3-4.2z"/><path fill-rule="evenodd" d="M8.7 13.4h6.6v7.4a2 2 0 0 1-2 2h-2.6a2 2 0 0 1-2-2zM12 15.2a1.2 1.2 0 0 0-1.2 1.2v1a1.2 1.2 0 0 0 2.4 0v-1a1.2 1.2 0 0 0-1.2-1.2z"/><path class="flame" d="M12 2.2v-2.2M7.5 2.5L6.3.6M16.5 2.5L17.7.6"/></g></svg></button>
+    <button id="zoom" aria-label="Zoom" aria-pressed="false" title="Zoom in"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/><path class="plus" d="M10.5 8v5"/></svg></button>
+  </div>
 </header>
 <main id="view">
   <div id="book">
     <img id="page" alt="">
+    <img id="move" alt="" hidden>
     <button id="left" aria-label="Previous page"></button>
     <button id="right" aria-label="Next page"></button>
+    <svg id="aside" viewBox="0 0 1440 1000" aria-hidden="true"><path fill-rule="evenodd"/></svg>
     <div id="spots"></div>
   </div>
+  <div id="light"></div>
 </main>
 <footer>
   <div id="turn">
-    <button id="prev" aria-label="Back" title="Back"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button>
+    <button id="prev" aria-label="Back" title="Back"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button>
     <svg id="finger" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.5V4.7a1.6 1.6 0 0 1 3.2 0v5.8M12.2 10.6a1.5 1.5 0 0 1 3 0v.6a1.4 1.4 0 0 1 2.8 0v.7a1.3 1.3 0 0 1 2.6 0v3.6c0 3.4-2.3 5.9-5.9 5.9-2.700 0-4.300-1-5.700-3.100L5.300 14.300c-.9-1.400.9-2.800 2-1.700L9 14.300z"/></svg>
     <p id="where" aria-live="polite"></p>
-    <button id="next" aria-label="Next" title="Next"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
+    <button id="next" aria-label="Next" title="Next"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></button>
   </div>
   <nav id="parts" aria-label="Parts of the book"></nav>
 </footer>
-<a id="tab" href="waqfiyya.pdf" target="_blank" rel="noopener" aria-controls="waqf">Waqfiyya</a>
-<aside id="waqf" aria-label="Waqfiyya, studio project" hidden>
-  <div><span>Studio project</span><button id="shut">Close</button></div>
-  <a href="waqfiyya.pdf" target="_blank" rel="noopener" title="Open the PDF"><img data-src="images/waqfiyya-1.png" alt="Waqfiyya of Tarut Castle, page 1"></a>
+<nav id="words" aria-label="About this page">
+  <button id="info" aria-controls="about">About</button>
+  <button id="write" aria-controls="contact">Contact</button>
+</nav>
+<nav id="side" aria-label="The project">
+  <a id="plan" href="images/design-plan.jpg" target="_blank" rel="noopener" aria-controls="design">Intervention</a>
+  <a id="tab" href="waqfiyya.pdf" target="_blank" rel="noopener" aria-controls="waqf">Waqfiyya</a>
+</nav>
+<aside id="waqf" class="sheet" aria-label="Waqfiyya, studio project" hidden>
+  <div><span>Studio project</span><span class="pair"><button class="look" aria-label="Zoom" aria-pressed="false" title="Zoom in"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/><path class="plus" d="M10.5 8v5"/></svg></button><button class="shut" aria-label="Close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <section class="paper" tabindex="0" aria-label="Waqfiyya, studio project"><div class="old"><img data-src="images/waqfiyya-large.png" width="2794" height="4318" draggable="false" alt="Waqfiyya of Tarut Castle, page 1"></div></section>
+</aside>
+<aside id="design" class="sheet" aria-label="The plan of the intervention, studio project" hidden>
+  <div><span>Studio project</span><span class="pair"><button class="look" aria-label="Zoom" aria-pressed="false" title="Zoom in"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/><path class="plus" d="M10.5 8v5"/></svg></button><button class="shut" aria-label="Close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <section class="paper" tabindex="0" aria-label="The plan of the intervention, studio project"><div class="old"><img data-src="images/design-plan.jpg" width="3300" height="3300" draggable="false" alt="Plan of the intervention beside Tarut Castle, with the spring, the ruins, the mound and the streets around"></div></section>
+</aside>
+<aside id="about" class="sheet" aria-label="About this book" hidden>
+  <div><span class="name"><i></i><span><small>About</small><b>Sacred Turn(s)</b></span></span><button class="shut" aria-label="Close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <article tabindex="-1">
+    <p class="lead">This research examines the conditions that sustained human settlement on Tarut Island in Eastern Saudi Arabia, focusing on the role of Ain al-Awda (Al-Awda Spring), once an abundant freshwater spring, in shaping the island’s ecological fertility, historical continuity, and sacred significance across successive belief systems.</p>
+    <h2>The design intervention</h2>
+    <p>The design builds upon these findings through a light-touch intervention that celebrates the site’s layered past, from ancient Dilmun to the Arab Shia community of today, while supporting its contemporary inhabitants in carrying forward the cultural and religious traditions that have sustained its significance across generations.</p>
+    <h2>The studio</h2>
+    <p>The book grew out of a studio called <i>Sacred Turn</i>, which looks at how buildings hold different uses and understandings of the sacred, and how changing hands can help them last. It works through the waqf, an endowment that keeps a place for the benefit of its community.</p>
+    <h2>Disclaimer</h2>
+    <p>I made this book as a student, solely for cultural and historical research. It grew from my interest in Tarut, and Qatif at large, in the east of Saudi Arabia, and from my deep respect for the Arab Shia community there, their long tradition and their love for their land.</p>
+    <p>The reading is my own. Old texts are quoted as they were written. Some sources are still unknown, so if something here is yours, or shows you, please <a href="mailto:jma2299@columbia.edu">write to me</a> and I will gladly credit it, correct it or take it down.</p>
+    <h2>Made by</h2>
+    <p>Jawad Alsalem<br>Advanced Studio V, taught by Ziad Jamaleddine with Elise Cloutier · Columbia GSAPP, Fall 2026</p>
+  </article>
+</aside>
+<aside id="contact" class="sheet" aria-label="Contact" hidden>
+  <div><span class="name"><b>Contact</b></span><button class="shut" aria-label="Close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p>Jawad Alsalem<br><a href="mailto:jma2299@columbia.edu">jma2299@columbia.edu</a></p>
 </aside>
 <script>
 // The four tabs. Each one opens on its own: its flap folds to the left and its cards lie on the right.
 // edge: the closed tab, flap: the open flap, face: the card, all in picture pixels.
 const TABS = {
-  A:{name:'Assumed', first:'a1', edge:'736,300 1296,309 1294,449 734,437', flap:'167,308 728,300 728,440 169,444', face:'738,302 1288,302 1289,436 737,436'},
-  E:{name:'Existing', first:'e1', edge:'732,468 1296,468 1298,617 732,609', flap:'164,508 727,476 727,615 173,641', face:'744,478 1296,470 1298,597 746,609'},
-  S:{name:'Speculation', first:'s', edge:'732,640 1299,638 1302,787 734,787', flap:'213,648 735,643 735,792 213,794', face:'738,634 1290,624 1290,749 739,766'},
-  N:{name:'Not located', first:'n', edge:'734,813 1310,826 1310,967 734,954', flap:'195,802 745,816 748,957 191,941', face:'755,824 1306,808 1308,940 757,948'}
+  A:{name:'Assumed', edge:'736,300 1296,309 1294,449 734,437', flap:'167,308 728,300 728,440 169,444', face:'738,302 1288,302 1289,436 737,436'},
+  E:{name:'Existing', edge:'732,468 1296,468 1298,617 732,609', flap:'164,508 727,476 727,615 173,641', face:'744,478 1296,470 1298,597 746,609'},
+  S:{name:'Speculation', edge:'732,640 1299,638 1302,787 734,787', flap:'213,648 735,643 735,792 213,794', face:'738,634 1290,624 1290,749 739,766'},
+  N:{name:'Not located', edge:'734,813 1310,826 1310,967 734,954', flap:'195,802 745,816 748,957 191,941', face:'755,824 1306,808 1308,940 757,948'}
 };
 // The cards under each tab, in order: the text, then where it comes from.
 const CARDS = [
@@ -149,14 +293,29 @@ const CARDS = [
   ['s','S','Speculation'],
   ['n','N','Described, not located'],['ns','N','Not located, source']
 ];
-// The book in order. The cards are only reached through their tab.
+// The outline of each open booklet.
+const OPEN = {
+  b1:'252,296 739,304 742,304 1228,312 1219,949 731,949 731,930 240,984',
+  b2:'246,312 737,309 734,301 1212,291 1220,946 721,952 721,952 249,997',
+  b3:'252,312 739,309 739,304 1217,293 1212,942 729,949 729,949 259,968',
+  b4:'256,312 721,315 721,315 1225,293 1227,974 715,952 715,952 262,962',
+  b5:'254,312 734,320 734,320 1219,285 1225,968 731,947 731,947 259,952',
+  b6:'235,309 713,309 713,309 1220,316 1204,990 713,935 710,928 241,923',
+  p1:'240,272 697,299 731,299 1187,309 1190,936 718,949 686,928 230,997',
+  p2:'246,283 742,304 742,304 1198,309 1201,936 723,944 723,939 238,997',
+  p3:'254,283 750,304 750,304 1214,302 1211,944 734,939 734,939 249,976',
+  p4:'281,288 764,299 764,299 1257,280 1260,965 755,920 755,920 278,923',
+  p5:'294,283 782,296 782,296 1260,280 1260,981 774,928 774,928 286,920',
+  p6:'278,288 774,304 774,304 1267,276 1267,998 771,930 771,928 275,917'
+};
+// The book in order, one way through: every booklet and tab opens in its turn.
 const PAGES = [
   {id:'wrap3', part:'Cover', alt:'The white book lying on an open blue bandana'},
-  {id:'cover', part:'Cover', alt:'The closed white book'},
+  {id:'cover', part:'Cover', shut:'715,60 1165,60 1165,960 715,960', alt:'The closed white book'},
   {id:'opening', part:'Opening', alt:'Handwritten Arabic words, among them Bahrain, Tarut, Dilmun, Ashura and al Awda, beside a charcoal rubbing'},
   {id:'awda', part:'Al Awda', alt:'Once upon a time, on a small island off the coast of al Khatt, sweet water rose out of the rock. People called it al Awda. A map of the coast and a photograph of the spring.'},
   {id:'water', part:'The water', alt:'Its water ran through the whole island. Channels carried it to the palm gardens, and one stream ran south for more than a kilometer and a half to the sea at Darin, where people walked to fill their jars. For everyone on Tarut, this was the water they drank.'},
-  {id:'tracing', part:'The water', hint:'Open the booklet', spots:[['744,301 1223,301 1228,308 1226,944 756,950 744,948','b1','Open the booklet']], alt:'The tracing turned over, and a small booklet with a handwritten Arabic title'},
+  {id:'tracing', part:'The water', lift:'744,301 1223,301 1228,308 1226,944 756,950 744,948', alt:'The tracing turned over, and a small booklet with a handwritten Arabic title'},
   {id:'b1', part:'The water', sub:'the booklet', alt:'Booklet: a black and white photograph of a person among palm trees'},
   {id:'b2', part:'The water', sub:'the booklet', alt:'Booklet: a handwritten Arabic verse and a photograph of women at the stream'},
   {id:'b3', part:'The water', sub:'the booklet', alt:'Booklet: a handwritten Arabic verse and a photograph of people bathing at the spring'},
@@ -166,12 +325,12 @@ const PAGES = [
   {id:'groves', part:'The water', alt:'Aerial photograph of the palm groves, the old town and the castle'},
   {id:'back', part:'Al-Khadim', alt:'Around it, people stayed: Ubaid pottery at the bottom of the hill, Dilmun above. Nearby, a road struck al-Khadim, a stone man with folded hands, local stone carved like Sumer. The statue from the back.'},
   {id:'front', part:'Al-Khadim', alt:'The statue of al-Khadim from the front'},
-  {id:'tabs', part:'Ashtarut, Tarut', hint:'Open a tab', spots:Object.values(TABS).map(t => [t.edge, t.first, t.name]),
+  {id:'tabs', part:'Ashtarut, Tarut', lift:TABS.A.edge,
     alt:'The first people believed the water was holy. Under the hill they may have left a temple, perhaps to a goddess of love and water. Some say the island still carries her name: Ashtarut, Tarut. The gods changed; the water stayed. Four tabs: assumed, existing, speculation, not located.'},
   ...CARDS.map(([id, tab, name]) => ({id, tab, part:'Ashtarut, Tarut', sub:name, alt:`${TABS[tab].name}: ${name}. The other three tabs are closed.`})),
   {id:'karbala', part:'Karbala', alt:'A monk of Darin told a man of Abd al-Qays that a prophet would rise in Mecca. The man rode to Medina, and his people became Muslims, without war. Later they were known for their loyalty to Ali. A painting of Karbala.'},
-  {id:'gath2', part:'Karbala', alt:'Two photographs of a mourning gathering, men with raised arms'},
-  {id:'food', part:'Practices', hint:'Open the booklet', spots:[['776,238 1249,239 1251,860 775,859','p1','Open the booklet']], alt:'People sharing food, and a black booklet with a handwritten Arabic title'},
+  {id:'gath2', part:'Karbala', moves:'images/gath-moves.jpg', alt:'Two photographs of a mourning gathering, men with raised arms'},
+  {id:'food', part:'Practices', lift:'776,238 1249,239 1251,860 775,859', alt:'People sharing food, and a black booklet with a handwritten Arabic title'},
   {id:'p1', part:'Practices', sub:'the booklet', alt:'Booklet: a painting with a white horse and a figure in a circle of light'},
   {id:'p2', part:'Practices', sub:'the booklet', alt:'Booklet: silhouettes of people walking with flags'},
   {id:'p3', part:'Practices', sub:'the booklet', alt:'Booklet: a march with flags, and the family tree of the Imams'},
@@ -180,56 +339,72 @@ const PAGES = [
   {id:'p6', part:'Practices', sub:'the booklet', alt:'Booklet: two men listening'},
   {id:'bread', part:'Bread', alt:'A photograph of flat breads on a cloth'},
   {id:'maryam', part:'Bread', alt:'A miniature painting of Maryam and her child under a palm tree'},
-  {id:'closed', part:'Cover', end:true, alt:'The closed book'}
+  {id:'closed', part:'Cover', shut:'715,60 1165,60 1165,960 715,960', end:true, alt:'The closed book'}
 ];
 const W = 1440, H = 1000;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = id => document.getElementById(id);
 const at = id => PAGES.findIndex(p => p.id === id);
 const src = p => 'images/' + (p.tab ? 'card-' : '') + p.id + '.jpg';
 let i = 0, z = null, fit = {s:1,x:0,y:0}, loaded = {};
 
-function load(p){ if(p && !loaded[p.id]){ const m = new Image(); m.src = src(p); loaded[p.id] = m; } }
-function step(d){
-  let n = i + d; const tab = PAGES[i].tab;
-  // Inside a tab: its own cards, and past the first or the last one the tab closes.
-  if(tab) return PAGES[n].tab === tab ? n : at('tabs');
-  while(PAGES[n] && PAGES[n].tab) n += d;
-  return n;
+function load(p){
+  if(!p || loaded[p.id]) return;
+  const m = new Image(); m.src = src(p); loaded[p.id] = m;
+  if(p.moves && !calm.matches){ m.other = new Image(); m.other.src = p.moves; }
+}
+// The gathering moves with the two photographs of the film: hands down on the beat, hands up between. It starts slowly and
+// gathers speed, then the page rests. Seconds from one beat to the next:
+const BEATS = [1.15, 1.1, 1.02, .94, .86, .79, .73, .68, .64, .61, .58, .56, .56, .56];
+let beat, beating = false;
+function gather(p){
+  clearTimeout(beat); beating = false;
+  $('move').hidden = true;
+  if(!p.moves || calm.matches) return;
+  $('move').src = p.moves;
+  let n = 0;
+  const strike = () => {
+    if(PAGES[i] !== p) return;
+    beating = n < BEATS.length; if(!beating) return;
+    const gap = BEATS[n]*1000;
+    $('move').hidden = false; room.hit(.42 + .26*n/BEATS.length, n % 4 === 0); n++;
+    beat = setTimeout(() => { $('move').hidden = true; beat = setTimeout(strike, gap*.52); }, gap*.48);
+  };
+  // It starts once both photographs are there, after a quiet moment.
+  $('move').decode().then(() => { if(PAGES[i] === p) { beating = true; beat = setTimeout(strike, 700); } }, () => {});
 }
 function show(n){
   if(n < 0 || n >= PAGES.length) return;
-  const near = z && PAGES[i].tab && PAGES[i].tab === PAGES[n].tab;  // stay close while reading one tab
+  const near = z && PAGES[i].tab && PAGES[n].tab;  // stay close while reading the cards
   i = n; const p = PAGES[i];
   $('page').src = src(p); $('page').alt = p.alt;
-  const note = p.sub || p.hint;
+  gather(p);
+  const note = p.sub;
   $('where').textContent = p.end ? 'The end' : p.part;
   if(note){ const e = document.createElement('i'); e.textContent = ', ' + note.charAt(0).toLowerCase() + note.slice(1); $('where').append(e); }
   $('prev').disabled = i === 0; $('next').disabled = i === PAGES.length - 1;
-  $('spots').replaceChildren(...(p.spots || []).map(([edge, to, label]) => spot(p, edge, label, () => show(at(to)))));
-  if(p.tab){
-    const {flap, face} = TABS[p.tab];
-    for(const [k, t] of Object.entries(TABS)) if(k !== p.tab) $('spots').append(spot(p, t.edge, t.name, () => show(at(t.first)), 'still'));
-    $('spots').append(spot(p, flap, 'Close the tab', () => show(at('tabs')), 'flat'), spot(p, face, 'Read closer', closer, 'flat closer'));
-  }
+  // The piece that opens next lifts a little off the page.
+  const next = PAGES[i+1], edge = p.lift || (p.tab && next.tab && next.tab !== p.tab && TABS[next.tab].edge);
+  $('spots').replaceChildren(...(edge ? [piece(p, edge)] : []));
+  // What is open stays bright; the big book around it steps back.
+  const inside = p.tab || OPEN[p.id];
+  document.body.classList.toggle('inside', !!inside);
+  if(inside) $('aside').firstElementChild.setAttribute('d', 'M-2000-2000H3440V3000H-2000Z' + (p.tab ? [TABS[p.tab].face, TABS[p.tab].flap] : [OPEN[p.id]]).map(q => 'M' + q.split(' ').join('L') + 'Z').join(''));
   for(const b of $('parts').children){ const on = b.textContent === p.part && !p.end; b.setAttribute('aria-current', on); if(on) center(b); }
   // The closed book keeps the plain address, so a copied link still opens with the film.
   history.replaceState(null, '', p.id === 'cover' ? location.href.split('#')[0] : '#' + p.id);
   layout(); if(near) closer(); else setZoom(null);
-  load(PAGES[step(1)]); load(PAGES[step(-1)]); (p.spots || []).forEach(s => load(PAGES[at(s[1])]));
+  load(PAGES[i+1]); load(PAGES[i-1]);
 }
-// A button over one piece of the picture. Booklets and closed tabs carry their own cut-out, so they can lift.
-function spot(p, edge, label, act, kind){
+// One piece of the picture, cut out so it can lift.
+function piece(p, edge){
   const pts = edge.split(' ').map(q => q.split(',').map(Number)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
-  const b = document.createElement('button'); b.className = 'spot ' + (kind || ''); b.title = label; b.setAttribute('aria-label', label);
-  b.style.cssText = `left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
-  b.addEventListener('click', act);
-  if(!/flat/.test(kind)){
-    const piece = document.createElement('i');
-    piece.style.cssText = `background-image:url(${src(p)});background-size:${W/w*100}% ${H/h*100}%;background-position:${x/(W-w)*100}% ${y/(H-h)*100}%;clip-path:polygon(${pts.map(q => (q[0]-x)/w*100 + '% ' + (q[1]-y)/h*100 + '%').join()})`;
-    b.append(piece);
-  }
-  return b;
+  const e = document.createElement('div'); e.className = 'spot';
+  e.style.cssText = `left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
+  const cutout = document.createElement('i');
+  cutout.style.cssText = `background-image:url(${src(p)});background-size:${W/w*100}% ${H/h*100}%;background-position:${x/(W-w)*100}% ${y/(H-h)*100}%;clip-path:polygon(${pts.map(q => (q[0]-x)/w*100 + '% ' + (q[1]-y)/h*100 + '%').join()})`;
+  e.append(cutout); return e;
 }
 // Come closer to the open card, or to the middle of the page.
 function closer(){
@@ -242,6 +417,10 @@ function layout(){
   const v = $('view'), s = Math.min(v.clientWidth / W, v.clientHeight / H);
   fit = {s, x:(v.clientWidth - W*s)/2, y:(v.clientHeight - H*s)/2};
   $('book').style.width = W*s + 'px'; $('book').style.height = H*s + 'px';
+  // Each arrow stands beside the page it turns. Without room there, both stay under the book.
+  const beside = fit.x >= 100, box = v.getBoundingClientRect(), css = $('turn').style;
+  document.body.classList.toggle('beside', beside);
+  css.setProperty('--l', fit.x - 46 + 'px'); css.setProperty('--r', fit.x + W*s + 6 + 'px'); css.setProperty('--y', box.top + fit.y + H*s*.5 + 'px');
   place();
 }
 function place(){
@@ -254,8 +433,9 @@ function setZoom(r){
     const [x,y,w,h] = r, k = Math.min(v.clientWidth/(w*fit.s), v.clientHeight/(h*fit.s), 2.6);
     z = {k, x:v.clientWidth/2 - (x+w/2)*fit.s*k, y:v.clientHeight/2 - (y+h/2)*fit.s*k}; keep();
   } else z = null;
-  v.classList.toggle('zoomed', !!z);
-  $('zoom').textContent = z ? 'Zoom out' : 'Zoom in'; $('zoom').setAttribute('aria-pressed', !!z);
+  v.classList.toggle('zoomed', !!z); document.body.classList.toggle('near', !!z);
+  if(lamp.on) lampOn(true);
+  $('zoom').title = z ? 'Zoom out' : 'Zoom in'; $('zoom').setAttribute('aria-pressed', !!z);
   place();
 }
 function keep(){
@@ -266,27 +446,64 @@ const zoomIn = (x, y) => setZoom([x - W/4, y - H/4, W/2, H/2]);
 // The arrow, or the finger on a touch screen, glows when the page turns.
 function glow(e, ...names){ e.classList.remove('glow', 'fwd', 'bwd'); e.getBoundingClientRect(); e.classList.add(...names); }
 function go(d){
-  const n = step(d); if(!PAGES[n]) return;
-  show(n); $(d > 0 ? 'prev' : 'next').classList.remove('glow'); glow($(d > 0 ? 'next' : 'prev'), 'glow'); glow($('finger'), d > 0 ? 'fwd' : 'bwd');
+  if(!PAGES[i+d]) return;
+  show(i+d); $(d > 0 ? 'prev' : 'next').classList.remove('glow'); glow($(d > 0 ? 'next' : 'prev'), 'glow'); glow($('finger'), d > 0 ? 'fwd' : 'bwd');
 }
 
 $('left').addEventListener('click', () => go(-1)); $('right').addEventListener('click', () => go(1));
 $('prev').addEventListener('click', () => go(-1)); $('next').addEventListener('click', () => go(1));
 $('zoom').addEventListener('click', () => z ? setZoom(null) : closer());
-// The waqf document slides over the page, outside the book.
-function waqf(open){
-  $('waqf').hidden = !open;
-  if(open){ for(const m of document.querySelectorAll('#waqf img')) m.src = m.dataset.src; $('shut').focus(); } else $('tab').focus();
+// The sheets slide over the page, outside the book: the design, the waqf document, the words about the project.
+const SHEETS = {design:'plan', waqf:'tab', about:'info', contact:'write'};
+function sheet(name, open){
+  const e = $(name); if(open) for(const n in SHEETS) $(n).hidden = true;
+  e.hidden = !open;
+  for(const n in SHEETS) $(SHEETS[n]).setAttribute('aria-expanded', !$(n).hidden);
+  if(open){ for(const m of e.querySelectorAll('img[data-src]')) m.src = m.dataset.src; e.lastElementChild.scrollTop = 0; if(e.closer) e.closer(1); e.querySelector('.shut').focus(); } else $(SHEETS[name]).focus();
 }
-$('tab').addEventListener('click', e => { if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); waqf(true); });
-$('shut').addEventListener('click', () => waqf(false));
+for(const name of ['design', 'waqf']) $(SHEETS[name]).addEventListener('click', e => { if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); sheet(name, true); });
+$('info').addEventListener('click', () => sheet('about', $('about').hidden));
+$('write').addEventListener('click', () => sheet('contact', $('contact').hidden));
+for(const name in SHEETS) $(name).querySelector('.shut').addEventListener('click', () => sheet(name, false));
+// Coming closer to a sheet of paper: the point under the cursor or between the fingers stays where it is.
+for(const name of ['waqf', 'design']){
+  const e = $(name), paper = e.querySelector('.paper'), look = e.querySelector('.look');
+  let k = 1, grip = null, pinch = null;
+  e.closer = (to, x, y) => {
+    const box = paper.getBoundingClientRect(), dx = x === undefined ? paper.clientWidth/2 : x - box.left, dy = y === undefined ? paper.clientHeight/2 : y - box.top;
+    to = Math.min(5, Math.max(1, to)); const by = to/k, left = (paper.scrollLeft + dx)*by - dx, top = (paper.scrollTop + dy)*by - dy;
+    k = to; paper.style.setProperty('--k', k); paper.scrollLeft = left; paper.scrollTop = top;
+    paper.classList.toggle('closer', k > 1.01); look.setAttribute('aria-pressed', k > 1.01); look.title = k > 1.01 ? 'Zoom out' : 'Zoom in';
+  };
+  look.addEventListener('click', () => e.closer(k > 1.01 ? 1 : 2.6));
+  // A mouse drags the paper; a finger scrolls it by itself. A click comes closer, and the next one goes back.
+  paper.addEventListener('pointerdown', q => { if(q.button === 0) grip = {x:q.clientX, y:q.clientY, l:paper.scrollLeft, t:paper.scrollTop, moved:false, mouse:q.pointerType === 'mouse'}; });
+  addEventListener('pointermove', q => {
+    if(!grip) return; const dx = q.clientX - grip.x, dy = q.clientY - grip.y;
+    if(Math.hypot(dx, dy) > 5) grip.moved = true;
+    if(grip.moved && grip.mouse && k > 1.01){ paper.classList.add('held'); paper.scrollLeft = grip.l - dx; paper.scrollTop = grip.t - dy; }
+  });
+  addEventListener('pointerup', q => { const g = grip; grip = null; paper.classList.remove('held'); if(g && !g.moved && !pinch && paper.contains(q.target)) e.closer(k > 1.01 ? 1 : 2.6, q.clientX, q.clientY); });
+  addEventListener('pointercancel', () => { grip = null; paper.classList.remove('held'); });
+  paper.addEventListener('wheel', q => { if(!q.ctrlKey) return; q.preventDefault(); e.closer(k*Math.exp(-q.deltaY*.01), q.clientX, q.clientY); }, {passive:false});
+  const span = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  paper.addEventListener('touchstart', q => { if(q.touches.length === 2){ pinch = {d:span(q.touches), k}; grip = null; } }, {passive:true});
+  paper.addEventListener('touchmove', q => { if(!pinch || q.touches.length !== 2) return; q.preventDefault(); const t = q.touches; e.closer(pinch.k*span(t)/pinch.d, (t[0].clientX + t[1].clientX)/2, (t[0].clientY + t[1].clientY)/2); }, {passive:false});
+  paper.addEventListener('touchend', q => { if(!q.touches.length) setTimeout(() => { pinch = null; }, 50); });
+}
 addEventListener('keydown', e => {
-  if(filming){ if(e.key === 'Escape') endFilm(); return; }
-  if(!$('waqf').hidden){ if(e.key === 'Escape') waqf(false); return; }
+  if(filming){ if(['Escape', 'ArrowRight', 'PageDown'].includes(e.key)){ e.preventDefault(); endFilm(); } return; }
+  const open = Object.keys(SHEETS).find(n => !$(n).hidden);
+  if(open){
+    const e2 = $(open), near = e2.closer && e2.querySelector('.closer');
+    if(e.key === 'Escape') near ? e2.closer(1) : sheet(open, false);
+    else if(e.key === 'z' && e2.closer) e2.closer(near ? 1 : 2.6);
+    return;
+  }
   if(e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
   else if(e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
   else if(e.key === 'Home') show(0);
-  else if(e.key === 'Escape'){ if(!z && PAGES[i].tab) show(at('tabs')); else setZoom(null); }
+  else if(e.key === 'Escape') setZoom(null);
   else if(e.key === 'z') z ? setZoom(null) : closer();
   else return;
   e.preventDefault();
@@ -307,7 +524,7 @@ $('view').addEventListener('pointerup', e => {
   if(e.pointerType === 'touch' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - g.y)) go(dx < 0 ? 1 : -1);
 });
 $('view').addEventListener('pointercancel', () => { d = null; });
-addEventListener('resize', () => { layout(); setZoom(null); });
+addEventListener('resize', () => { layout(); setZoom(null); show(i); });
 addEventListener('hashchange', () => { const n = at(location.hash.slice(1)); if(n >= 0 && n !== i) show(n); });
 
 for(const name of [...new Set(PAGES.map(p => p.part))]){
@@ -315,9 +532,141 @@ for(const name of [...new Set(PAGES.map(p => p.part))]){
   b.addEventListener('click', () => show(PAGES.findIndex(p => p.part === name))); $('parts').append(b);
 }
 
+// The sound: a deep place under the book, like the old spring. A low hum, now and then one long tone that swells and
+// sinks, a drop of water far away. Near the mourning pages all of it steps back, and only a slow, muffled beat of hands
+// on chests comes closer. There are no words
+// and no recitation, only a far line in the manner of a mawwal before and after the mourning.
+function hall(ac){
+  const out = ac.createGain(), wind = ac.createGain(), wet = ac.createConvolver(), rate = ac.sampleRate, echo = ac.createBuffer(2, rate*6, rate), noise = ac.createBuffer(2, rate*11, rate);
+  for(let c = 0; c < 2; c++){
+    const e = echo.getChannelData(c), a = noise.getChannelData(c); let low = 0;
+    for(let k = 0; k < e.length; k++) e[k] = (Math.random()*2 - 1) * Math.pow(1 - k/e.length, 3.6);
+    for(let k = 0; k < a.length; k++){ low = low*.985 + (Math.random()*2 - 1)*.015; a[k] = low*7; }
+    for(let k = 0; k < rate; k++){ const m = k/rate, q = a.length - rate + k; a[q] = a[q]*Math.sqrt(1 - m) + a[k]*Math.sqrt(m); }  // the end runs into the start
+  }
+  wet.buffer = echo; wet.connect(out);
+  const sway = (to, by, pace) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = pace; g.gain.value = by; o.connect(g); g.connect(to); o.start(); };
+  const air = (type, hz, q, level, pace) => {
+    const n = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noise; n.loop = true; n.loopStart = 1; n.playbackRate.value = .8 + pace*3; b.type = type; b.frequency.value = hz; b.Q.value = q; g.gain.value = level;
+    n.connect(b); b.connect(g); g.connect(wind); sway(b.frequency, hz*.22, pace); sway(g.gain, level*.45, pace*.63); n.start();
+  };
+  wind.gain.value = .3; wind.connect(out);
+  air('bandpass', 240, .7, .08, .047); air('bandpass', 620, 1.4, .05, .031); air('bandpass', 146, 9, .07, .023);
+  // What makes it strange: two hums a hair apart, so they slowly beat against each other. Everything here is tuned to one note, D.
+  const deep = ac.createGain(); deep.gain.value = 0; deep.connect(out);
+  for(const [hz, level] of [[73.42, .008], [73.74, .008], [146.83, .0045], [147.25, .0045], [160.1, .0016]]){
+    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = hz; g.gain.value = level; o.connect(g); g.connect(deep); sway(g.gain, level*.5, .03 + hz/4000); o.start();
+  }
+  const place = to => { if(!ac.createStereoPanner) return wet; const p = ac.createStereoPanner(); p.pan.value = to; p.connect(wet); return p; };
+  // One long tone, from nothing and back to nothing, sinking a little.
+  const tone = (level, at = ac.currentTime + .05) => {
+    const [hz, end] = [[160.1, 146.83], [174.6, 160.1], [174.6, 146.83], [146.83, 130.8]][Math.floor(Math.random()*4)], g = ac.createGain();
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level*.016, at + 4.5); g.gain.linearRampToValueAtTime(0, at + 13); g.connect(place(Math.random()*1.2 - .6));
+    for(const [m, l] of [[1, 1], [1.0045, .8], [1.4983, .22], [2.76, .07]]){
+      const o = ac.createOscillator(), q = ac.createGain(); o.frequency.setValueAtTime(hz*m, at + 5); o.frequency.exponentialRampToValueAtTime(end*m, at + 9); q.gain.value = l; o.connect(q); q.connect(g); o.start(at); o.stop(at + 13.1);
+    }
+  };
+  const drop = (level, at = ac.currentTime + .05) => {
+    const o = ac.createOscillator(), g = ac.createGain(), hz = 900 + Math.random()*800;
+    o.frequency.setValueAtTime(hz, at); o.frequency.exponentialRampToValueAtTime(hz*1.5, at + .05);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level*.07, at + .004); g.gain.exponentialRampToValueAtTime(.0001, at + .09);
+    o.connect(g); g.connect(place(Math.random()*1.6 - .8)); o.start(at); o.stop(at + .1);
+  };
+  // One beat of latm: many open hands landing on chests almost together, heard through the hall. Each time it falls a little differently.
+  const hit = (near, heavy, at = ac.currentTime + .012) => {
+    const f = ac.createBiquadFilter(), g = ac.createGain(), dry = ac.createGain(), force = (heavy ? 1.25 : .92) + Math.random()*.12;
+    f.type = 'lowpass'; f.frequency.value = 210 + near*620; f.Q.value = .4; g.gain.value = near*.85*force; dry.gain.value = .35*near;
+    f.connect(g); g.connect(wet); g.connect(dry); dry.connect(out);
+    for(let k = 0; k < 16; k++){
+      const t = at + Math.abs(Math.random() + Math.random() - 1)*.034, n = ac.createBufferSource(), palm = ac.createGain(), b = ac.createBiquadFilter();
+      n.buffer = noise; n.playbackRate.value = 2.4 + Math.random(); b.type = 'bandpass'; b.frequency.value = 170 + Math.random()*380; b.Q.value = 1.1;
+      palm.gain.setValueAtTime(0, t); palm.gain.linearRampToValueAtTime(.5 + Math.random()*.5, t + .003); palm.gain.exponentialRampToValueAtTime(.001, t + .05 + Math.random()*.04);
+      n.connect(b); b.connect(palm); palm.connect(f); n.start(t, 1 + Math.random()*7, .4);
+    }
+    for(let k = 0; k < 3; k++){  // the chests under the hands
+      const t = at + k*.013 + Math.random()*.01, o = ac.createOscillator(), body = ac.createGain(), hz = 96 + Math.random()*12;
+      o.frequency.setValueAtTime(hz, t); o.frequency.exponentialRampToValueAtTime(hz*.72, t + .1);
+      body.gain.setValueAtTime(0, t); body.gain.linearRampToValueAtTime(.13, t + .008); body.gain.exponentialRampToValueAtTime(.001, t + .17);
+      o.connect(body); body.connect(f); o.start(t); o.stop(t + .2);
+    }
+  };
+  // After the mawwal: one far voice-like line without words, free in time, leaning on a note and sinking home. The steps are
+  // those of maqam Saba, counted in semitones from its first note, so some fall between the keys of a piano: [step, seconds].
+  // Each line starts late, stays low, falls step by step and breaks a little on the way, like someone holding back tears.
+  const LINES = [
+    [[3, 1.6], [4, 2.6], [3, .22], [4, .2], [3, 1.9], [1.5, .3], [3, .2], [1.5, 2.1], [0, .5], [1.5, .22], [0, 4.2]],
+    [[7, 2.8], [6, .24], [4, 1.7], [3, .3], [4, .2], [3, 2.2], [1.5, 1.8], [3, .18], [1.5, .5], [0, 4.4]],
+    [[1.5, 1.2], [3, 2.8], [1.5, .24], [3, .2], [1.5, 1.6], [0, 2], [-2, 1.4], [0, .3], [-2, .3], [0, 4]]
+  ];
+  let line = 0;
+  const call = (level, at = ac.currentTime + .1) => {
+    const notes = LINES[line++ % LINES.length], total = notes.reduce((a, q) => a + q[1], 0), hz = q => 146.83*Math.pow(2, q/12);
+    const o = ac.createOscillator(), quiver = ac.createOscillator(), depth = ac.createGain(), g = ac.createGain(), breath = ac.createBufferSource(), soft = ac.createGain(), dull = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(hz(notes[0][0])*.92, at); quiver.frequency.value = 4.5; quiver.connect(depth); depth.connect(o.frequency); depth.gain.setValueAtTime(0, at);
+    g.gain.setValueAtTime(0, at); let t = at;
+    for(const [step, long] of notes){
+      o.frequency.setTargetAtTime(hz(step), t, long < .25 ? .03 : .13);
+      depth.gain.setTargetAtTime(long > 1 ? 2.1 : .3, t + (long > 1 ? .7 : 0), .5);
+      g.gain.setTargetAtTime(long < .25 ? .5 : .95, t, long < .25 ? .05 : .16); if(long > 1) g.gain.setTargetAtTime(.42, t + long*.4, long*.25);
+      t += long;
+    }
+    o.frequency.setTargetAtTime(hz(-.8), t - 1.3, .7);  // the last note gives way as it fades
+    g.gain.setTargetAtTime(0, t - 1.7, .55);
+    breath.buffer = noise; breath.loop = true; breath.playbackRate.value = 3; soft.gain.value = .22; breath.connect(soft);
+    dull.type = 'lowpass'; dull.frequency.value = 1150; dull.Q.value = .3; const far = ac.createGain(); far.gain.value = level*.09;
+    for(const [f, q, l] of [[560, 6, 1], [900, 8, .55], [2350, 9, .12]]){ const b = ac.createBiquadFilter(), v = ac.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; v.gain.value = l; o.connect(b); soft.connect(b); b.connect(v); v.connect(g); }
+    g.connect(dull); dull.connect(far); far.connect(place(-.25)); const dry = ac.createGain(); dry.gain.value = .12; far.connect(dry); dry.connect(out);
+    for(const e of [o, quiver, breath]){ e.start(at); e.stop(t + 2.5); }
+    return total;
+  };
+  return {out, hit, tone, drop, call, deep:deep.gain};
+}
+const room = {
+  on:false, ac:null, hall:null, gain:null, timer:0,
+  // How close the latm is, from 0 to 1: silent before the statue, a little closer with every page, and away again after the mourning.
+  near(){
+    const from = at('back'), peak = at('gath2'), last = at('bread');
+    if(i < from || i > last) return 0;
+    return i <= peak ? .1 + .4*Math.pow((i - from) / (peak - from), 1.4) : .34 - .24*(i - peak) / (last - peak);
+  },
+  // Seconds between beats: far away it is slow, and it quickens as it comes closer.
+  pace(){ return 2.3 - 1.15*Math.min(1, this.near() / .5); },
+  // How strange the place is: most at the beginning, by the water and at the end, not at all at the mourning.
+  strange(){ const p = PAGES[i]; return p.id === 'gath2' ? 0 : p.id === 'karbala' ? .3 : p.part === 'Practices' ? .12 : p.part === 'Bread' ? .4 : p.tab ? .75 : 1; },
+  // Four times a second: follow the page, and let something happen now and then.
+  live(){
+    const k = this.strange(), now = this.ac.currentTime, water = PAGES[i].part === 'The water' || PAGES[i].part === 'Al Awda';
+    this.hall.deep.setTargetAtTime(k, now, 1.8);
+    if(now > this.toneAt){ if(k > .1) this.hall.tone(k); this.toneAt = now + 10 + Math.random()*9; }
+    if(now > this.dropAt){ if(k > .2){ this.hall.drop(k); if(Math.random() < .3) this.hall.drop(k*.6, now + .35 + Math.random()*.3); } this.dropAt = now + (water ? 3 : 8) + Math.random()*(water ? 5 : 10); }
+    // The beat is written a little ahead of time, so it stays even.
+    if(beating || !this.near()) this.beatAt = now + this.pace();
+    else while(this.beatAt < now + .3){ this.hall.hit(this.near(), this.count++ % 4 === 0, Math.max(now, this.beatAt)); this.beatAt += this.pace(); }
+    // The mawwal: from the statue on, more often as the mourning comes near. While the hands move it is silent.
+    const mawwal = PAGES[i].id === 'gath2' ? 0 : i >= at('back') && i <= at('bread') ? .45 + this.near() : 0;
+    if(now > this.callAt){ const long = mawwal ? this.hall.call(mawwal) : 0; this.callAt = now + long + (mawwal ? 9 + Math.random()*8 : 1.5); }
+  },
+  hit(near, heavy){ if(this.on && this.hall && near) this.hall.hit(near, heavy); },
+  set(on){
+    this.on = on; $('sound').setAttribute('aria-pressed', on);
+    if(on && !this.ac){
+      this.ac = new (window.AudioContext || window.webkitAudioContext)(); this.hall = hall(this.ac);
+      this.gain = this.ac.createGain(); this.gain.gain.value = 0; this.hall.out.connect(this.gain); this.gain.connect(this.ac.destination);
+    }
+    clearInterval(this.timer); clearTimeout(this.rest);
+    if(on){ this.ac.resume(); this.toneAt = this.ac.currentTime + 1.5; this.dropAt = this.ac.currentTime + 4; this.beatAt = this.ac.currentTime + 1; this.callAt = this.ac.currentTime + 3; this.count = 0; this.timer = setInterval(() => this.live(), 250); }
+    else this.rest = setTimeout(() => this.ac && this.ac.suspend(), 3000);
+    if(this.ac) this.gain.gain.setTargetAtTime(on ? 1 : 0, this.ac.currentTime, on ? 1.4 : .5);
+  }
+};
+$('sound').addEventListener('click', () => room.set(!room.on));
+// Another tab in front, or the page left: silence.
+document.addEventListener('visibilitychange', () => { if(room.ac && room.on) document.hidden ? room.ac.suspend() : room.ac.resume(); });
+
 // The opening film: the bandana unfolds, then the film stops on the closed book and the pages take over.
 // It is left out for direct links to a page, for reduced motion, and where the browser will not play it.
-const film = $('film'), clip = film.querySelector('video'), rest = document.querySelectorAll('header,main,footer,#tab');
+const film = $('film'), clip = film.querySelector('video'), rest = document.querySelectorAll('header,main,footer,#side,#words');
 const LAND = 4;  // seconds: from here the film moves to the exact place of the book
 let filming = false, waited = 0, watch;
 function frameFilm(){
@@ -329,7 +678,7 @@ function endFilm(page = 'cover'){
   if(!filming) return;
   filming = false; clearInterval(watch); clip.pause();
   if(page !== 'cover') show(at(page));
-  rest.forEach(e => e.inert = false); film.classList.add('done');
+  rest.forEach(e => e.inert = false); film.classList.add('done'); lampOn(!calm.matches); setTimeout(() => glow($('next'), 'glow'), 900);
   setTimeout(() => { film.hidden = true; clip.removeAttribute('src'); clip.load(); }, 600);
 }
 function startFilm(){
@@ -351,10 +700,47 @@ function startFilm(){
   const p = clip.play(); if(p) p.catch(() => endFilm('wrap3'));
 }
 // Older links to the sources open the page with the four tabs.
+// The light follows the cursor or the finger. Where nobody points, it waits over what is open, or opens next.
+// The round button turns it on and off. Close up, the book is simply fully lit.
+const lamp = {x:0, y:0, tx:0, ty:0, held:false, on:false, moved:true, raf:0, page:-1};
+function lampRest(){
+  const p = PAGES[i], edge = p.tab ? TABS[p.tab].face : OPEN[p.id] || p.lift || p.shut;
+  const mid = k => { if(!edge) return k ? H*.47 : W/2; const a = edge.split(' ').map(q => +q.split(',')[k]); return (Math.min(...a) + Math.max(...a)) / 2; };
+  return [fit.x + mid(0)*fit.s, fit.y + mid(1)*fit.s];
+}
+function lampOn(on){
+  lamp.on = on; document.body.classList.toggle('lit', on); $('lamp').setAttribute('aria-pressed', on); $('light').classList.toggle('on', lamp.on && !z);
+  if(lamp.on && !lamp.raf) lamp.raf = requestAnimationFrame(lampTick);
+}
+function lampTick(now){
+  const k = calm.matches ? 1 : 1 - Math.exp(-Math.min(60, now - (lamp.last || now)) / (lamp.held ? 90 : 420)); lamp.last = now;
+  if(lamp.page !== i){ lamp.page = i; if(!lamp.held) [lamp.tx, lamp.ty] = lampRest(); lamp.moved = true; }
+  const dx = lamp.tx - lamp.x, dy = lamp.ty - lamp.y;
+  if(Math.hypot(dx, dy) > .2 || lamp.moved){
+    lamp.moved = false; lamp.x += dx*k; lamp.y += dy*k;
+    const l = $('light'), R = Math.max(165, W*fit.s*.36); l.style.setProperty('--x', lamp.x + 'px'); l.style.setProperty('--y', lamp.y + 'px'); l.style.setProperty('--r', R + 'px');
+  }
+  if(!lamp.on){ lamp.raf = 0; lamp.last = 0; return; }
+  lamp.raf = requestAnimationFrame(lampTick);
+}
+let letGo;
+function lampTo(e){
+  const v = $('view').getBoundingClientRect();
+  if(e.clientY < v.top || e.clientY > v.bottom || e.target.closest?.('#turn,#side,#words')){ clearTimeout(letGo); lamp.held = false; [lamp.tx, lamp.ty] = lampRest(); return; }  // on the buttons, it waits over the book
+  lamp.tx = e.clientX - v.left; lamp.ty = e.clientY - v.top; lamp.held = true; clearTimeout(letGo);
+  if(e.pointerType !== 'mouse') letGo = setTimeout(() => { lamp.held = false; [lamp.tx, lamp.ty] = lampRest(); }, 1600);  // after a touch it drifts back
+}
+for(const n of ['pointermove', 'pointerdown']) addEventListener(n, e => { if(!filming && (n === 'pointerdown' || e.movementX || e.movementY)) lampTo(e); }, {passive:true});
+document.documentElement.addEventListener('pointerleave', () => { lamp.held = false; [lamp.tx, lamp.ty] = lampRest(); });
+$('lamp').addEventListener('click', () => lampOn(!lamp.on));
+addEventListener('resize', () => { if(!lamp.held) [lamp.tx, lamp.ty] = lampRest(); lamp.moved = true; });
+
 const first = at(location.hash.slice(1).replace(/^s\d\d$/, 'tabs'));
 if(first >= 0) show(first);
 else if(matchMedia('(prefers-reduced-motion: reduce)').matches) show(0);
 else startFilm();
+[lamp.x, lamp.y] = [lamp.tx, lamp.ty] = lampRest(); lamp.page = i;
+if(!filming){ lampOn(!calm.matches); }
 </script>
 </body>
 </html>
