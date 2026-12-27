@@ -21,7 +21,7 @@
 @font-face{font-family:"EB Garamond";src:url(fonts/EBGaramond.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"EB Garamond";src:url(fonts/EBGaramond-Italic.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{background:#000;color:#d9d5cc;font:18px/1.3 "EB Garamond",Georgia,serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:8px 10px;cursor:pointer;white-space:nowrap}
 button:focus-visible{outline:1px solid #d9d5cc;outline-offset:-2px}
@@ -29,7 +29,7 @@ header,footer{flex:none;display:flex;align-items:center;gap:12px;padding:10px 24
 header{justify-content:space-between}
 header p{margin:0;color:#9b968b}
 header b{font-weight:400;color:#f2efe8}
-#view{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
+#view{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none}
 #book{position:absolute;transform-origin:0 0;user-select:none;-webkit-user-select:none}
 #book img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #book #move{position:absolute;inset:0}
@@ -195,19 +195,47 @@ header{padding-top:12px;padding-bottom:8px;font-size:16px}
 #words [aria-expanded=true]{color:#fff}
 @media(max-width:700px){#about,#contact{bottom:92px}#design{width:min(100vw - 24px,100dvh - 78px)}#about{width:auto;right:12px;max-height:calc(100dvh - 156px)}.sheet article{padding-left:18px;padding-right:18px}}
 @media(hover:none){.shut,.look,#tools button,#turn button{position:relative}.beside #prev,.beside #next{position:fixed}.shut::after,#tools button::after,#turn button::after{content:"";position:absolute;inset:-4px;border-radius:50%}.shut::after,.look::after{content:"";position:absolute;inset:-4px -4px;border-radius:50%}}
+/* A phone held upright. */
+@media(max-width:700px) and (orientation:portrait){
+footer{padding-bottom:58px}
+#turn{gap:44px}#turn #finger{display:none!important}
+#turn button{width:52px;height:52px}#turn button svg{width:24px;height:24px}
+#words{flex-direction:row;left:4px;bottom:4px}#side{flex-direction:row;right:4px;bottom:4px}
+#words button,#side a{padding:12px 8px;font-size:15px;line-height:20px}
+/* Fingers bring the book closer, so the magnifier is not needed here. */
+#zoom{display:none}
+.near #lamp{visibility:visible}
+.near.card #view{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+#about,#contact{bottom:56px}#about{max-height:calc(100dvh - 124px)}
+}
+/* Both papers get a plain, counted height: Safari on the iPhone can fold them to nothing when the height is left to the picture. */
+:root{--tall:100vh}@supports(height:1dvh){:root{--tall:100dvh}}
+.sheet>div{box-sizing:border-box}#design>div,#waqf>div{height:52px}
+#design{--w:min(720px,52vw,var(--tall) - 78px);width:var(--w);height:calc(var(--w) + 52px);top:calc((var(--tall) - var(--w) - 52px)/2);bottom:auto;margin:0}
+#waqf{--w:min(720px,52vw);width:var(--w);height:min(var(--tall) - 24px,var(--w)*1.5455 + 52px);max-height:none;top:max(12px,calc((var(--tall) - var(--w)*1.5455 - 52px)/2));bottom:auto;margin:0}
+#design .paper{aspect-ratio:auto}.paper{-webkit-overflow-scrolling:touch}
+@media(max-width:700px){#design{--w:min(100vw - 24px,var(--tall) - 78px);left:auto}#waqf{--w:calc(100vw - 24px)}}
+@media(max-width:350px) and (orientation:portrait){#words button,#side a{padding:12px 6px;font-size:14px}}
 /* The opening film. It covers the page, then lands exactly on the closed book. */
 #film{position:fixed;inset:0;background:#000;overflow:hidden;z-index:4;transition:opacity .5s}
 #film[hidden]{display:none}
 #film.done{opacity:0;pointer-events:none}
 #film video{position:absolute;left:0;top:0;width:1440px;height:1440px;transform-origin:0 0}
 #film.land video{transition:transform .9s ease-in-out}
+/* Where the film may not start by itself, the closed cloth waits for a tap. */
+#film.waits{cursor:pointer}
+#open{position:absolute;left:50%;bottom:max(14px,calc(50% - 50vmin - 8px));width:56px;height:56px;margin-left:-28px;display:grid;place-items:center;color:#e9e2d2;animation:breathe 2.4s ease-in-out infinite}
+#open[hidden]{display:none}
+#open svg{fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+@keyframes breathe{50%{opacity:.4}}
 #skip{position:absolute;right:12px;bottom:14px;color:#9b968b}
 #skip:hover{color:#fff}
 </style>
 </head>
 <body>
 <div id="film" hidden>
-  <video src="opening.mp4" poster="images/opening-first.jpg" muted playsinline preload="none" width="1440" height="1440" aria-label="A folded blue bandana opens and shows the white book inside"></video>
+  <video poster="images/opening-first.jpg" muted playsinline preload="none" width="1440" height="1440" aria-label="A folded blue bandana opens and shows the white book inside"></video>
+  <button id="open" aria-label="Open the book" hidden><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.5V4.7a1.6 1.6 0 0 1 3.2 0v5.8M12.2 10.6a1.5 1.5 0 0 1 3 0v.6a1.4 1.4 0 0 1 2.8 0v.7a1.3 1.3 0 0 1 2.6 0v3.6c0 3.4-2.3 5.9-5.9 5.9-2.7 0-4.3-1-5.7-3.1L5.3 14.3c-.9-1.4.9-2.8 2-1.7L9 14.3z"/></svg></button>
   <button id="skip">Skip</button>
 </div>
 <header>
@@ -346,6 +374,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = id => document.getElementById(id);
 const at = id => PAGES.findIndex(p => p.id === id);
 const src = p => 'images/' + (p.tab ? 'card-' : '') + p.id + '.jpg';
+let far = false;  // on a phone the cards come close by themselves, until someone steps back
 let i = 0, z = null, fit = {s:1,x:0,y:0}, loaded = {};
 
 function load(p){
@@ -375,7 +404,7 @@ function gather(p){
 }
 function show(n){
   if(n < 0 || n >= PAGES.length) return;
-  const near = z && PAGES[i].tab && PAGES[n].tab;  // stay close while reading the cards
+  const near = z && n !== i && PAGES[i].tab && PAGES[n].tab;  // stay close while reading the cards
   i = n; const p = PAGES[i];
   $('page').src = src(p); $('page').alt = p.alt;
   gather(p);
@@ -391,9 +420,10 @@ function show(n){
   document.body.classList.toggle('inside', !!inside);
   if(inside) $('aside').firstElementChild.setAttribute('d', 'M-2000-2000H3440V3000H-2000Z' + (p.tab ? [TABS[p.tab].face, TABS[p.tab].flap] : [OPEN[p.id]]).map(q => 'M' + q.split(' ').join('L') + 'Z').join(''));
   for(const b of $('parts').children){ const on = b.textContent === p.part && !p.end; b.setAttribute('aria-current', on); if(on) center(b); }
-  // The closed book keeps the plain address, so a copied link still opens with the film.
-  history.replaceState(null, '', p.id === 'cover' ? location.href.split('#')[0] : '#' + p.id);
-  layout(); if(near) closer(); else setZoom(null);
+  // The closed book, first and last, keeps the plain address, so a copied link or a reload opens with the film.
+  history.replaceState(null, '', /^(cover|closed)$/.test(p.id) ? location.href.split('#')[0] : '#' + p.id);
+  if(!p.tab) far = false;
+  layout(); if(near || (p.tab && upright.matches && !far)) closer(); else setZoom(null);
   load(PAGES[i+1]); load(PAGES[i-1]);
 }
 // One piece of the picture, cut out so it can lift.
@@ -410,12 +440,14 @@ function piece(p, edge){
 function closer(){
   const t = TABS[PAGES[i].tab]; if(!t) return zoomIn(W/2, 330);
   const pts = t.face.split(' ').map(q => q.split(',').map(Number)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
-  setZoom([Math.min(...xs) - 15, Math.min(...ys) - 15, Math.max(...xs) - Math.min(...xs) + 30, Math.max(...ys) - Math.min(...ys) + 30]);
+  setZoom([Math.min(...xs) - 15, Math.min(...ys) - 15, Math.max(...xs) - Math.min(...xs) + 30, Math.max(...ys) - Math.min(...ys) + 30], upright.matches);
 }
 function center(b){ const n = b.parentNode; n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; }
+// On a phone held upright the book reaches the edges of the screen, and the closed book lies in the middle.
+const upright = matchMedia('(max-width:700px) and (orientation:portrait)');
 function layout(){
-  const v = $('view'), s = Math.min(v.clientWidth / W, v.clientHeight / H);
-  fit = {s, x:(v.clientWidth - W*s)/2, y:(v.clientHeight - H*s)/2};
+  const v = $('view'), s = Math.min(v.clientWidth*(upright.matches ? 1.045 : 1) / W, v.clientHeight / H);
+  fit = {s, x:(v.clientWidth - W*s)/2 - (upright.matches && /^(cover|closed)$/.test(PAGES[i].id) ? 321*s : 0), y:(v.clientHeight - H*s)/2};
   $('book').style.width = W*s + 'px'; $('book').style.height = H*s + 'px';
   // Each arrow stands beside the page it turns. Without room there, both stay under the book.
   const beside = fit.x >= 100, box = v.getBoundingClientRect(), css = $('turn').style;
@@ -427,12 +459,14 @@ function place(){
   const t = z || {k:1, x:fit.x, y:fit.y};
   $('book').style.transform = `translate(${t.x}px,${t.y}px) scale(${t.k})`;
 }
-function setZoom(r){
+function setZoom(r, card = false){
   const v = $('view');
   if(r){
     const [x,y,w,h] = r, k = Math.min(v.clientWidth/(w*fit.s), v.clientHeight/(h*fit.s), 2.6);
     z = {k, x:v.clientWidth/2 - (x+w/2)*fit.s*k, y:v.clientHeight/2 - (y+h/2)*fit.s*k}; keep();
+    z.card = card;
   } else z = null;
+  document.body.classList.toggle('card', card);
   v.classList.toggle('zoomed', !!z); document.body.classList.toggle('near', !!z);
   if(lamp.on) lampOn(true);
   $('zoom').title = z ? 'Zoom out' : 'Zoom in'; $('zoom').setAttribute('aria-pressed', !!z);
@@ -450,9 +484,10 @@ function go(d){
   show(i+d); $(d > 0 ? 'prev' : 'next').classList.remove('glow'); glow($(d > 0 ? 'next' : 'prev'), 'glow'); glow($('finger'), d > 0 ? 'fwd' : 'bwd');
 }
 
-$('left').addEventListener('click', () => go(-1)); $('right').addEventListener('click', () => go(1));
+let stepped = 0;
+for(const [n, by] of [['left', -1], ['right', 1]]) $(n).addEventListener('click', e => { if(e.timeStamp - stepped > 500) go(by); });
 $('prev').addEventListener('click', () => go(-1)); $('next').addEventListener('click', () => go(1));
-$('zoom').addEventListener('click', () => z ? setZoom(null) : closer());
+$('zoom').addEventListener('click', () => { far = !!z; z ? setZoom(null) : closer(); });
 // The sheets slide over the page, outside the book: the design, the waqf document, the words about the project.
 const SHEETS = {design:'plan', waqf:'tab', about:'info', contact:'write'};
 function sheet(name, open){
@@ -512,19 +547,40 @@ addEventListener('keydown', e => {
 let d = null;
 $('view').addEventListener('pointerdown', e => { d = {x:e.clientX, y:e.clientY, zx:z && z.x, zy:z && z.y, moved:false}; if(z) $('view').setPointerCapture(e.pointerId); });
 $('view').addEventListener('pointermove', e => {
-  if(!d || !z || d.zx === null) return;
+  if(!d || !z || z.card || d.zx === null || two) return;
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if(Math.hypot(dx, dy) > 5) d.moved = true;
   if(d.moved){ z.x = d.zx + dx; z.y = d.zy + dy; keep(); place(); }
 });
 $('view').addEventListener('pointerup', e => {
   if(!d) return; const g = d; d = null;
-  if(z){ if(!g.moved && g.zx !== null) setZoom(null); return; }
+  if(two) return;
   const dx = e.clientX - g.x;
+  if(z && !(z.card && Math.abs(dx) > 10)){ if(!g.moved && g.zx !== null){ far = true; stepped = e.timeStamp; setZoom(null); } return; }
   if(e.pointerType === 'touch' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - g.y)) go(dx < 0 ? 1 : -1);
 });
 $('view').addEventListener('pointercancel', () => { d = null; });
-addEventListener('resize', () => { layout(); setZoom(null); show(i); });
+// Two fingers on the book: the point between them stays where it is.
+let two = null;
+const apart = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+$('view').addEventListener('touchstart', e => {
+  if(e.touches.length !== 2) return;
+  const t = e.touches, b = $('view').getBoundingClientRect(), n = z || {k:1, x:fit.x, y:fit.y};
+  two = {d:apart(t), k:n.k, x:((t[0].clientX + t[1].clientX)/2 - b.left - n.x)/n.k, y:((t[0].clientY + t[1].clientY)/2 - b.top - n.y)/n.k};
+}, {passive:true});
+$('view').addEventListener('touchmove', e => {
+  if(!two || e.touches.length !== 2) return;
+  const t = e.touches, b = $('view').getBoundingClientRect(), k = Math.min(5, Math.max(1, two.k*apart(t)/two.d));
+  if(!z || z.card) setZoom([0, 0, W, H]);
+  z = {k, x:(t[0].clientX + t[1].clientX)/2 - b.left - two.x*k, y:(t[0].clientY + t[1].clientY)/2 - b.top - two.y*k}; keep(); place();
+}, {passive:true});
+for(const n of ['touchend', 'touchcancel']) $('view').addEventListener(n, e => {
+  if(!two || e.touches.length) return;
+  if(z && z.k < 1.06){ far = true; setZoom(null); }
+  setTimeout(() => { two = null; }, 60);
+});
+let wide = innerWidth;
+addEventListener('resize', () => { layout(); if(z && innerWidth === wide){ keep(); place(); return; } wide = innerWidth; show(i); });
 addEventListener('hashchange', () => { const n = at(location.hash.slice(1)); if(n >= 0 && n !== i) show(n); });
 
 for(const name of [...new Set(PAGES.map(p => p.part))]){
@@ -665,7 +721,7 @@ $('sound').addEventListener('click', () => room.set(!room.on));
 document.addEventListener('visibilitychange', () => { if(room.ac && room.on) document.hidden ? room.ac.suspend() : room.ac.resume(); });
 
 // The opening film: the bandana unfolds, then the film stops on the closed book and the pages take over.
-// It is left out for direct links to a page, for reduced motion, and where the browser will not play it.
+// It is left out for direct links to a page. Where it may not start by itself (battery saver, reduced motion), the cloth waits for a tap.
 const film = $('film'), clip = film.querySelector('video'), rest = document.querySelectorAll('header,main,footer,#side,#words');
 const LAND = 4;  // seconds: from here the film moves to the exact place of the book
 let filming = false, waited = 0, watch;
@@ -681,6 +737,19 @@ function endFilm(page = 'cover'){
   rest.forEach(e => e.inert = false); film.classList.add('done'); lampOn(!calm.matches); setTimeout(() => glow($('next'), 'glow'), 900);
   setTimeout(() => { film.hidden = true; clip.removeAttribute('src'); clip.load(); }, 600);
 }
+function playFilm(){
+  film.classList.remove('waits'); $('open').hidden = true; waited = 0;
+  // If the film does not move for eight seconds, open the book instead.
+  let last = 0;
+  clearInterval(watch);
+  watch = setInterval(() => {
+    if(document.hidden) return;
+    if(clip.currentTime === last) waited++; else { waited = 0; last = clip.currentTime; }
+    if(waited >= 8) endFilm(last ? 'cover' : 'wrap3');
+  }, 1000);
+  const p = clip.play(); if(p) p.catch(e => { if(filming) e.name === 'NotAllowedError' ? holdFilm() : endFilm('wrap3'); });
+}
+function holdFilm(){ clearInterval(watch); film.classList.add('waits'); $('open').hidden = false; }
 function startFilm(){
   filming = true; film.hidden = false; rest.forEach(e => e.inert = true);
   show(at('cover')); frameFilm();
@@ -689,15 +758,9 @@ function startFilm(){
   clip.addEventListener('error', () => endFilm('wrap3'));
   $('skip').addEventListener('click', () => endFilm());
   addEventListener('resize', () => { if(filming) frameFilm(); });
-  // If the film does not move for five seconds, open the book instead.
-  let last = 0;
-  watch = setInterval(() => {
-    if(document.hidden) return;
-    if(clip.currentTime === last) waited++; else { waited = 0; last = clip.currentTime; }
-    if(waited >= 5) endFilm(last ? 'cover' : 'wrap3');
-  }, 1000);
-  clip.muted = true;
-  const p = clip.play(); if(p) p.catch(() => endFilm('wrap3'));
+  film.addEventListener('click', e => { if(film.classList.contains('waits') && !e.target.closest('#skip')) playFilm(); });
+  clip.muted = true; clip.src = Math.min(innerWidth, innerHeight) <= 700 ? 'opening-small.mp4' : 'opening.mp4';
+  if(calm.matches) holdFilm(); else playFilm();
 }
 // Older links to the sources open the page with the four tabs.
 // The light follows the cursor or the finger. Where nobody points, it waits over what is open, or opens next.
@@ -706,10 +769,11 @@ const lamp = {x:0, y:0, tx:0, ty:0, held:false, on:false, moved:true, raf:0, pag
 function lampRest(){
   const p = PAGES[i], edge = p.tab ? TABS[p.tab].face : OPEN[p.id] || p.lift || p.shut;
   const mid = k => { if(!edge) return k ? H*.47 : W/2; const a = edge.split(' ').map(q => +q.split(',')[k]); return (Math.min(...a) + Math.max(...a)) / 2; };
-  return [fit.x + mid(0)*fit.s, fit.y + mid(1)*fit.s];
+  const t = z && upright.matches ? z : {k:1, x:fit.x, y:fit.y};
+  return [t.x + mid(0)*fit.s*t.k, t.y + mid(1)*fit.s*t.k];
 }
 function lampOn(on){
-  lamp.on = on; document.body.classList.toggle('lit', on); $('lamp').setAttribute('aria-pressed', on); $('light').classList.toggle('on', lamp.on && !z);
+  lamp.on = on; document.body.classList.toggle('lit', on); $('lamp').setAttribute('aria-pressed', on); $('light').classList.toggle('on', lamp.on && (!z || upright.matches));
   if(lamp.on && !lamp.raf) lamp.raf = requestAnimationFrame(lampTick);
 }
 function lampTick(now){
@@ -730,14 +794,13 @@ function lampTo(e){
   lamp.tx = e.clientX - v.left; lamp.ty = e.clientY - v.top; lamp.held = true; clearTimeout(letGo);
   if(e.pointerType !== 'mouse') letGo = setTimeout(() => { lamp.held = false; [lamp.tx, lamp.ty] = lampRest(); }, 1600);  // after a touch it drifts back
 }
-for(const n of ['pointermove', 'pointerdown']) addEventListener(n, e => { if(!filming && (n === 'pointerdown' || e.movementX || e.movementY)) lampTo(e); }, {passive:true});
+for(const n of ['pointermove', 'pointerdown']) addEventListener(n, e => { if(!filming && (e.pointerType === 'mouse' || $('view').contains(e.target)) && (n === 'pointerdown' || e.movementX || e.movementY)) lampTo(e); }, {passive:true});
 document.documentElement.addEventListener('pointerleave', () => { lamp.held = false; [lamp.tx, lamp.ty] = lampRest(); });
 $('lamp').addEventListener('click', () => lampOn(!lamp.on));
 addEventListener('resize', () => { if(!lamp.held) [lamp.tx, lamp.ty] = lampRest(); lamp.moved = true; });
 
 const first = at(location.hash.slice(1).replace(/^s\d\d$/, 'tabs'));
 if(first >= 0) show(first);
-else if(matchMedia('(prefers-reduced-motion: reduce)').matches) show(0);
 else startFilm();
 [lamp.x, lamp.y] = [lamp.tx, lamp.ty] = lampRest(); lamp.page = i;
 if(!filming){ lampOn(!calm.matches); }
