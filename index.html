@@ -247,6 +247,18 @@ header{padding-top:8px;padding-bottom:6px;font-size:17px}
 #film.land #cloth .book{opacity:1;transition:opacity .4s}
 #skip{position:absolute;right:12px;bottom:14px;color:#9b968b}
 #skip:hover{color:#fff}
+#waqf .im{line-height:1.25;padding-right:10px}
+#waqf .paper,#waqf .look{transition:filter .5s,opacity .5s}#waqf:not(.read) .paper{filter:blur(1.5px) brightness(.72)}#waqf:not(.read) .look,#waqf:not(.read) .im{opacity:0}
+#waqf #note{position:absolute;z-index:1;left:50%;top:44%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(290px,100% - 40px);padding:16px 18px 14px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(255,236,200,.1),rgba(255,236,200,.03)),rgba(20,16,12,.72);border:1px solid rgba(255,236,200,.3);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);box-shadow:inset 1px 1px 0 rgba(255,246,224,.28),0 8px 24px rgba(0,0,0,.3);transition:opacity .3s,visibility .3s,transform .3s}
+#waqf #note h2{margin:0 0 6px;padding:0;border:0}#waqf #note p{margin:0;font-size:15px;line-height:1.5;color:#f2efe8}
+/* Glass and calm like the rest; one friendly button that gives way under the finger. The note arrives after the deed has landed, and OK brings the deed into focus. */
+#ok{display:block;width:100%;margin:14px 0 4px;min-height:36px;border-radius:18px;font-size:15px;color:#f2efe8;background:rgba(255,236,200,.13);box-shadow:inset 0 1px 0 rgba(255,246,224,.22);transition:background .2s,transform .18s cubic-bezier(.3,1.6,.5,1)}#ok:hover{background:rgba(255,236,200,.22)}#ok:active{transform:scale(.96);background:rgba(255,236,200,.28)}#ok:focus-visible{outline:1px solid rgba(255,236,200,.4);outline-offset:2px}
+#waqf:not(.read) #note{animation:note .42s .28s cubic-bezier(.3,1.35,.5,1) backwards}@keyframes note{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
+@media(max-width:700px),(pointer:coarse){#waqf #note p,#ok{font-size:17px}#ok{min-height:46px;border-radius:23px}}
+#waqf.read #note{opacity:0;visibility:hidden;transform:translate(-50%,-50%) scale(.96)}
+@media(prefers-reduced-motion:reduce){#waqf #note{animation:none}}
+@media(max-width:350px){#waqf .look{display:none}}
+@media(max-height:480px){#waqf #note{top:calc(50% + 24px);width:min(340px,100% - 40px)}}
 </style>
 </head>
 <body>
@@ -294,11 +306,12 @@ header{padding-top:8px;padding-bottom:6px;font-size:17px}
   <a id="tab" href="waqfiyya.pdf" target="_blank" rel="noopener" aria-controls="waqf">Waqfiyya</a>
 </nav>
 <aside id="waqf" class="sheet" aria-label="Waqfiyya, studio project" hidden>
-  <div><span>Studio project</span><span class="pair"><button class="look" aria-label="Zoom" aria-pressed="false" title="Zoom in"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/><path class="plus" d="M10.5 8v5"/></svg></button><button class="shut" aria-label="Close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <div><span class="im">Waqfiyya</span><span class="pair"><button class="look" aria-label="Zoom" aria-pressed="false" title="Zoom in"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/><path class="plus" d="M10.5 8v5"/></svg></button><button class="shut" aria-label="Close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <article id="note" role="dialog" aria-labelledby="note1" aria-describedby="note2"><h2 id="note1">Disclaimer</h2><p id="note2">This waqf is fictional, written for a design studio. It is not a legal document, and the institutions named in it are not involved.</p><button id="ok">OK</button></article>
   <section class="paper" tabindex="0" aria-label="Waqfiyya, studio project"><div class="old"><img data-src="images/waqfiyya-large.png" width="2794" height="4318" draggable="false" alt="Waqfiyya of Tarut Castle, page 1"></div></section>
 </aside>
 <aside id="design" class="sheet" aria-label="The plan of the intervention, studio project" hidden>
-  <div><span>Studio project</span><span class="pair"><button class="look" aria-label="Zoom" aria-pressed="false" title="Zoom in"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/><path class="plus" d="M10.5 8v5"/></svg></button><button class="shut" aria-label="Close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <div><span>Intervention</span><span class="pair"><button class="look" aria-label="Zoom" aria-pressed="false" title="Zoom in"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/><path class="plus" d="M10.5 8v5"/></svg></button><button class="shut" aria-label="Close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
   <section class="paper" tabindex="0" aria-label="The plan of the intervention, studio project"><div class="old"><img data-src="images/design-plan.jpg" width="3300" height="3300" draggable="false" alt="Plan of the intervention beside Tarut Castle, with the spring, the ruins, the mound and the streets around"></div></section>
 </aside>
 <aside id="about" class="sheet" aria-label="About this book" hidden>
@@ -306,12 +319,12 @@ header{padding-top:8px;padding-bottom:6px;font-size:17px}
   <article tabindex="-1">
     <p class="lead">This research examines the conditions that sustained human settlement on Tarut Island in Eastern Saudi Arabia, focusing on the role of Ain al-Awda (Al-Awda Spring), once an abundant freshwater spring, in shaping the island’s ecological fertility, historical continuity, and sacred significance across successive belief systems.</p>
     <h2>The design intervention</h2>
-    <p>The design builds upon these findings through a light-touch intervention that celebrates the site’s layered past, from ancient Dilmun to the Arab Shia community of today, while supporting its contemporary inhabitants in carrying forward the cultural and religious traditions that have sustained its significance across generations.</p>
+    <p>The design builds upon these findings through a light-touch intervention that celebrates the site’s layered past, from ancient Dilmun to contemporary Tarut. It highlights the significance of that past while serving as a backdrop for the community today, supporting them in organizing their traditions and carrying them forward.</p>
     <h2>The studio</h2>
     <p>The book grew out of a studio called <i>Sacred Turn</i>, which looks at how buildings hold different uses and understandings of the sacred, and how changing hands can help them last. It works through the waqf, an endowment that keeps a place for the benefit of its community.</p>
     <h2>Disclaimer</h2>
-    <p>I made this book as a student, solely for cultural and historical research. It grew from my interest in Tarut, and Qatif at large, in the east of Saudi Arabia, and from my deep respect for the Arab Shia community there, their long tradition and their love for their land.</p>
-    <p>This is my own understanding of the history. Old texts are quoted as they were written. Some sources are still unknown, so if something here is yours, or shows you, please <a href="mailto:jma2299@columbia.edu">write to me</a> and I will gladly credit it, correct it or take it down.</p>
+    <p>I made this book as a student, solely for cultural and historical research. It grew from my interest in Tarut, and Qatif at large, in the east of Saudi Arabia, and from my deep respect for the people there, their traditions and their love for their land.</p>
+    <p>Much about the island is still little studied, so this is my current understanding of its history, based on what is available today. Old texts are quoted as they were written. Some sources are still unknown, so if something here is yours, or shows you, please <a href="mailto:jma2299@columbia.edu">write to me</a> and I will gladly credit it, correct it or take it down.</p>
     <h2>Made by</h2>
     <p>Jawad Alsalem<br>Advanced Studio V, taught by Ziad Jamaleddine with Elise Cloutier · Columbia GSAPP, Fall 2026</p>
   </article>
@@ -508,11 +521,16 @@ $('prev').addEventListener('click', () => go(-1)); $('next').addEventListener('c
 $('zoom').addEventListener('click', () => z ? setZoom(null) : closer());
 // The sheets slide over the page, outside the book: the design, the waqf document, the words about the project.
 const SHEETS = {design:'plan', waqf:'tab', about:'info', contact:'write'};
+let noted = false;
+const deed = $('waqf').querySelector('.paper'), glass = $('waqf').querySelector('.look');
+const veil = on => { noted = !on; deed.inert = glass.inert = on; $('waqf').classList.toggle('read', !on); };
+$('ok').addEventListener('click', () => { veil(false); $('waqf').querySelector('.shut').focus({preventScroll:true}); });
 function sheet(name, open){
+  if(open && name === 'waqf') veil(true);
   const e = $(name); if(open) for(const n in SHEETS) $(n).hidden = true;
   e.hidden = !open;
   for(const n in SHEETS) $(SHEETS[n]).setAttribute('aria-expanded', !$(n).hidden);
-  if(open){ for(const m of e.querySelectorAll('img[data-src]')) m.src = m.dataset.src; e.lastElementChild.scrollTop = 0; if(e.closer) e.closer(1); e.querySelector('.shut').focus(); } else $(SHEETS[name]).focus();
+  if(open){ for(const m of e.querySelectorAll('img[data-src]')) m.src = m.dataset.src; e.lastElementChild.scrollTop = 0; if(e.closer) e.closer(1); (name === 'waqf' ? $('ok') : e.querySelector('.shut')).focus(); } else $(SHEETS[name]).focus();
 }
 for(const name of ['design', 'waqf']) $(SHEETS[name]).addEventListener('click', e => { if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); sheet(name, true); });
 $('info').addEventListener('click', () => sheet('about', $('about').hidden));
@@ -550,7 +568,7 @@ addEventListener('keydown', e => {
   if(open){
     const e2 = $(open), near = e2.closer && e2.querySelector('.closer');
     if(e.key === 'Escape') near ? e2.closer(1) : sheet(open, false);
-    else if(e.key === 'z' && e2.closer) e2.closer(near ? 1 : 2.6);
+    else if(e.key === 'z' && e2.closer && (noted || open !== 'waqf')) e2.closer(near ? 1 : 2.6);
     return;
   }
   if(e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
